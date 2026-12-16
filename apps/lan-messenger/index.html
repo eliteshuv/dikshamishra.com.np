@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniCast - Local Network System Notification & Broadcaster</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Top Header Navigation -->
+  <header class="app-header">
+    <div class="logo-container">
+      <div class="pulse-icon">
+        <i class="fa-solid fa-satellite-dish"></i>
+      </div>
+      <div>
+        <h1>OMNICAST <span class="badge-tag">v1.0 BROADCASTER</span></h1>
+        <p class="subtitle">Cross-Device Local Network System Notification Engine</p>
+      </div>
+    </div>
+
+    <div class="network-stats">
+      <div class="stat-pill">
+        <i class="fa-solid fa-wifi"></i>
+        <span>Local IP: <strong id="host-ip">127.0.0.1</strong></span>
+      </div>
+      <div class="stat-pill">
+        <i class="fa-solid fa-broadcast-tower"></i>
+        <span>UDP Broadcast: <strong id="broadcast-ip">255.255.255.255:9999</strong></span>
+      </div>
+      <div class="stat-pill live-badge">
+        <span class="live-dot"></span>
+        <span id="ws-status">WebSocket Active</span>
+      </div>
+      <button id="btn-qr-modal" class="btn btn-glow">
+        <i class="fa-solid fa-qrcode"></i> Connect Mobile (QR)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Top Grid Layout: Radar & Device Scanner + Message Composer -->
+    <div class="grid-2col">
+      
+      <!-- Left Column: Radar Scanner & Discovered Nearby Devices -->
+      <section class="card radar-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-crosshairs"></i>
+            <h2>Local Wi-Fi Network Radar</h2>
+          </div>
+          <button id="btn-scan" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-rotate" id="scan-icon"></i> Rescan Subnet
+          </button>
+        </div>
+
+        <!-- Radar Visualizer Animation -->
+        <div class="radar-visualizer">
+          <div class="radar-sweep"></div>
+          <div class="radar-circle circle-1"></div>
+          <div class="radar-circle circle-2"></div>
+          <div class="radar-circle circle-3"></div>
+          <div class="radar-axis-h"></div>
+          <div class="radar-axis-v"></div>
+          <div class="radar-center-dot"></div>
+          <div id="radar-blips-container"></div>
+        </div>
+
+        <div class="device-summary-bar">
+          <span>Discovered Targets: <strong id="device-count">1</strong> Devices</span>
+          <span class="text-muted">Auto-identifying iOS, Android, macOS, & Windows</span>
+        </div>
+
+        <!-- Device Grid List -->
+        <div class="device-list" id="device-list">
+          <!-- Populated by JavaScript -->
+        </div>
+      </section>
+
+      <!-- Right Column: System Message & Notification Composer -->
+      <section class="card composer-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-paper-plane"></i>
+            <h2>System Alert Composer</h2>
+          </div>
+          <div class="mode-toggle-group">
+            <span class="toggle-label"><i class="fa-solid fa-volume-high"></i> Audio Chime</span>
+            <label class="switch">
+              <input type="checkbox" id="sound-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Preset Quick Buttons -->
+        <div class="presets-section">
+          <label>Quick Alert Presets:</label>
+          <div class="preset-buttons">
+            <button class="btn-preset" data-sender="SYSTEM_NOTICE" data-title="System Announcement" data-msg="👋 Hello to all nearby devices on this network!" data-level="info">
+              <i class="fa-solid fa-hand"></i> Say Hello
+            </button>
+            <button class="btn-preset" data-sender="SECURITY_ALERT" data-title="Security Warning" data-msg="⚠️ Unauthorized network access detected on local node." data-level="warning">
+              <i class="fa-solid fa-triangle-exclamation"></i> Security Alert
+            </button>
+            <button class="btn-preset" data-sender="SYS_MAINTENANCE" data-title="System Maintenance" data-msg="🔧 Scheduled maintenance in 5 minutes. Save your work." data-level="warning">
+              <i class="fa-solid fa-wrench"></i> Maintenance
+            </button>
+            <button class="btn-preset" data-sender="EMERGENCY_BROADCAST" data-title="EMERGENCY BROADCAST" data-msg="🚨 URGENT: High Priority Message Dispatched!" data-level="emergency">
+              <i class="fa-solid fa-bell-concierge"></i> Emergency
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Composer Form -->
+        <form id="broadcast-form" class="composer-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="sender-name"><i class="fa-solid fa-user-shield"></i> Sender Identity (Hidden System Tag)</label>
+              <input type="text" id="sender-name" value="SYSTEM_INFO" placeholder="e.g. SYSTEM_NOTIFY, AIR_DROP_ALERT" required>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="alert-level"><i class="fa-solid fa-layer-group"></i> Alert Level</label>
+              <select id="alert-level">
+                <option value="info">Info Notice (Blue / Green)</option>
+                <option value="warning">Warning Alert (Amber / Yellow)</option>
+                <option value="emergency">Emergency Alert (Red Flash)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="alert-title"><i class="fa-solid fa-heading"></i> Notification Title</label>
+            <input type="text" id="alert-title" value="System Notification" placeholder="Enter title" required>
+          </div>
+
+          <div class="form-group">
+            <label for="alert-message"><i class="fa-solid fa-comment-dots"></i> Message Content</label>
+            <textarea id="alert-message" rows="3" placeholder="Type your message to broadcast to nearby iPhones, Macs, Androids, & Windows..." required>Hello nearby devices! This is a system alert broadcast.</textarea>
+          </div>
+
+          <!-- Channel Selection Badges -->
+          <div class="channels-section">
+            <label><i class="fa-solid fa-network-wired"></i> Active Broadcast Vectors:</label>
+            <div class="channel-tags">
+              <span class="channel-tag active" title="UDP Raw Packet Subnet Broadcast (255.255.255.255)"><i class="fa-solid fa-bolt"></i> UDP Broadcast</span>
+              <span class="channel-tag active" title="mDNS Bonjour System TXT Record Payload (224.0.0.251:5353)"><i class="fa-solid fa-apple-whole"></i> mDNS / Bonjour</span>
+              <span class="channel-tag active" title="WebSocket Live Stream to connected browsers"><i class="fa-solid fa-plug"></i> WebSocket Hub</span>
+              <span class="channel-tag active" title="Native OS Web Notifications (Desktop/Mobile Banners)"><i class="fa-solid fa-bell"></i> OS Native Push</span>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-send" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-tower-broadcast"></i> BROADCAST MESSAGE TO ALL DEVICES
+          </button>
+        </form>
+      </section>
+
+    </div>
+
+    <!-- Bottom Section: Live Receiver Feed & Packet Log Console -->
+    <div class="grid-2col margin-top">
+      
+      <!-- Live Notifications Banner Feed -->
+      <section class="card receiver-feed-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-inbox"></i>
+            <h2>Live System Alerts Feed (This Device)</h2>
+          </div>
+          <button id="btn-enable-notifications" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-bell"></i> Enable OS Banners
+          </button>
+        </div>
+
+        <div class="feed-container" id="feed-container">
+          <div class="empty-feed" id="empty-feed">
+            <i class="fa-solid fa-satellite"></i>
+            <p>Listening for local network broadcasts...</p>
+            <small>Messages sent from any device will trigger native system notifications and appear here in real time.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Packet Transmission Console -->
+      <section class="card console-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-terminal"></i>
+            <h2>Live Network Packet Log</h2>
+          </div>
+          <button id="btn-clear-logs" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-trash"></i> Clear
+          </button>
+        </div>
+
+        <div class="console-box" id="console-box">
+          <div class="log-line sys"><span class="log-time">[INIT]</span> OmniCast Packet Console Initialized. Ready for broadcast.</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile QR Code Modal -->
+  <div class="modal-overlay" id="qr-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-qrcode"></i> Connect Mobile & Nearby Devices</h3>
+        <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body text-center">
+        <p>Scan this QR code with any <strong>iPhone, iPad, Android, Mac, or Windows</strong> camera connected to the same Wi-Fi network to instantly pair as a receiver!</p>
+        <div class="qr-wrapper">
+          <img id="qr-img" src="" alt="Scan QR Code">
+        </div>
+        <div class="url-copy-box">
+          <span id="qr-url-text">http://192.168.1.100:3000</span>
+          <button id="btn-copy-url" class="btn btn-sm btn-secondary"><i class="fa-solid fa-copy"></i> Copy</button>
+        </div>
+        <p class="text-muted text-sm margin-top-sm">
+          <i class="fa-solid fa-shield-halved"></i> No installation required. Opens direct live web system receiver with audio and native OS alert banners!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Element for Alert Chimes -->
+  <audio id="alert-audio" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+  <script src="shim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

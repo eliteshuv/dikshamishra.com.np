@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SpecVerse — Compare any smartphone specs side by side. Detailed specifications, camera comparisons, battery life, performance benchmarks and more.">
+  <meta name="keywords" content="phone comparison, smartphone specs, phone specifications, compare phones, mobile comparison">
+  <meta name="author" content="SpecVerse">
+  <meta name="theme-color" content="#06080f">
+  <meta property="og:title" content="SpecVerse — Compare Any Smartphone">
+  <meta property="og:description" content="Compare any smartphone specs side by side. Every detail. Every generation.">
+  <meta property="og:type" content="website">
+  <title>SpecVerse — Compare Any Smartphone Specs Side by Side</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ══════════════ HEADER / NAV ══════════════ -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-container">
+      <a href="/" class="logo" id="logo" aria-label="SpecVerse Home">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Spec<span class="logo-highlight">Verse</span></span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#compare-section" class="nav-link active">Compare</a></li>
+        <li><a href="#" class="nav-link">Trending</a></li>
+        <li><a href="#" class="nav-link">About</a></li>
+      </ul>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ══════════════ HERO SECTION ══════════════ -->
+    <section class="hero" id="hero-section">
+      <div class="hero-bg-mesh" aria-hidden="true">
+        <div class="mesh-orb mesh-orb-1"></div>
+        <div class="mesh-orb mesh-orb-2"></div>
+        <div class="mesh-orb mesh-orb-3"></div>
+      </div>
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Compare Any Smartphone.<br>
+          <span class="hero-title-gradient">Every Detail. Side by Side.</span>
+        </h1>
+        <p class="hero-subtitle">Deep-dive into specifications across brands, generations, and price ranges — powered by real data.</p>
+
+        <!-- ══════════════ SEARCH AREA ══════════════ -->
+        <div class="search-container" id="search-container">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Search phones — e.g. iPhone 16 Pro, Galaxy S25 Ultra…"
+              autocomplete="off"
+              aria-label="Search phones"
+              aria-controls="search-suggestions"
+              aria-expanded="false"
+              role="combobox"
+            >
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button class="search-clear-btn" id="search-clear-btn" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <ul class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></ul>
+        </div>
+
+        <!-- Recent Searches -->
+        <div class="recent-searches" id="recent-searches">
+          <span class="recent-label">Recent:</span>
+          <div class="recent-tags" id="recent-tags"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ SELECTED PHONES BAR ══════════════ -->
+    <section class="selected-bar-section" id="selected-bar-section" hidden>
+      <div class="selected-bar-wrapper">
+        <div class="selected-bar-header">
+          <h2 class="selected-bar-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            Selected Phones <span class="selected-count" id="selected-count">0</span>
+          </h2>
+          <button class="clear-all-btn" id="clear-all-btn">Clear All</button>
+        </div>
+        <div class="selected-phones-bar" id="selected-phones-bar" role="list" aria-label="Selected phones for comparison"></div>
+        <div class="selected-bar-actions">
+          <p class="compare-hint" id="compare-hint">Select at least 2 phones to compare</p>
+          <button class="compare-btn" id="compare-btn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            Compare Now
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ COMPARISON SECTION ══════════════ -->
+    <section class="comparison-section" id="compare-section" hidden>
+      <div class="comparison-header">
+        <h2 class="comparison-title">Specification Comparison</h2>
+        <div class="comparison-controls">
+          <label class="toggle-switch" id="diff-toggle-label">
+            <input type="checkbox" id="diff-toggle" aria-label="Show differences only">
+            <span class="toggle-slider"></span>
+            <span class="toggle-text">Differences only</span>
+          </label>
+        </div>
+      </div>
+      <div class="comparison-table-wrapper" id="comparison-table-wrapper">
+        <div class="comparison-container" id="comparison-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════ PHONE DETAIL MODAL ══════════════ -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-phone-name" hidden>
+    <div class="phone-modal" id="phone-modal">
+      <div class="modal-header">
+        <h2 class="modal-phone-name" id="modal-phone-name"></h2>
+        <button class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="modal-compare-btn" id="modal-compare-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add to Compare
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ LOADING SPINNER ══════════════ -->
+  <div class="loading-overlay" id="loading-spinner" hidden>
+    <div class="spinner-ring">
+      <div class="spinner-inner"></div>
+    </div>
+    <p class="loading-text">Loading specs…</p>
+  </div>
+
+  <!-- ══════════════ TOAST CONTAINER ══════════════ -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-content">
+      <p class="footer-brand">
+        <span class="logo-icon">◈</span> Spec<span class="logo-highlight">Verse</span>
+      </p>
+      <p class="footer-copy">&copy; 2026 SpecVerse. Crafted with precision.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">API</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="shim.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

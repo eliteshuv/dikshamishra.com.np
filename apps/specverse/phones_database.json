@@ -1,0 +1,1036 @@
+{
+  "version": "2025.07",
+  "total_phones": 60,
+  "phones": [
+    {
+      "id": "samsung_galaxy_s25_ultra",
+      "name": "Galaxy S25 Ultra",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-ultra-sm-s938.jpg",
+      "description": "Samsung's 2025 flagship with S Pen, titanium frame, and quad cameras",
+      "quick_specs": {"display": "6.9\"", "camera": "200 MP", "battery": "5000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Network": {"Technology": "GSM / CDMA / HSPA / EVDO / LTE / 5G", "2G bands": "GSM 850/900/1800/1900", "3G bands": "HSDPA 850/900/1700/1900/2100", "4G bands": "LTE", "5G bands": "SA/NSA/Sub6/mmWave", "Speed": "HSPA 42.2/5.76, LTE-A, 5G"},
+        "Launch": {"Announced": "2025, January 22", "Status": "Available. Released 2025, February 7"},
+        "Body": {"Dimensions": "162.8 x 77.6 x 8.2 mm", "Weight": "218 g", "Build": "Glass front (Gorilla Armor 2), titanium frame, glass back (Gorilla Armor 2)", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68 (dust/water resistant, up to 1.5m for 30 min)"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+, 2600 nits (HBM), 3000 nits (peak)", "Size": "6.86 inches, 114.7 cm2 (~89.8% screen-to-body ratio)", "Resolution": "1440 x 3120 pixels, 19.5:9 ratio (~505 ppi)", "Protection": "Corning Gorilla Armor 2", "Refresh Rate": "120 Hz (adaptive 1-120Hz)", "Peak Brightness": "3000 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core (2x4.47 GHz + 6x3.53 GHz)", "GPU": "Adreno 830"},
+        "Memory": {"Card slot": "No", "Internal": "256GB 12GB RAM, 512GB 12GB RAM, 1TB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "200 MP, f/1.7, 23mm (wide), 1/1.3\", 0.6µm, Dual Pixel PDAF, OIS + 50 MP, f/3.4, 111mm (telephoto), PDAF, OIS, 5x optical zoom + 10 MP, f/2.4, 67mm (telephoto), PDAF, OIS, 3x optical zoom + 50 MP, f/1.9, 13mm, 120˚ (ultrawide), Dual Pixel PDAF", "Features": "LED flash, auto-HDR, panorama, AI photo editing", "Video": "8K@30fps, 4K@30/60/120fps, 1080p@30/60/240fps, 720p@960fps, HDR10+, gyro-EIS"},
+        "Selfie Camera": {"Sensors": "12 MP, f/2.2, 26mm (wide), Dual Pixel PDAF", "Features": "Dual video call, Auto-HDR", "Video": "4K@30/60fps, 1080p@30/60fps"},
+        "Sound": {"Loudspeaker": "Yes, with stereo speakers", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 802.11 a/b/g/n/ac/6e/7, tri-band, Wi-Fi Direct", "Bluetooth": "5.4, A2DP, LE, aptX HD", "Positioning": "GPS, GLONASS, BDS, GALILEO, QZSS, NavIC", "NFC": "Yes", "Infrared": "No", "Radio": "No", "USB": "USB Type-C 3.2, OTG"},
+        "Features": {"Sensors": "Fingerprint (under display, ultrasonic), accelerometer, gyro, proximity, compass, barometer, Samsung DeX, S Pen"},
+        "Battery": {"Type": "Li-Ion", "Capacity": "5000 mAh", "Charging": "45W wired, 15W wireless (Qi/PMA), 4.5W reverse wireless"},
+        "Misc": {"Colors": "Titanium Silverblue, Titanium Gray, Titanium Black, Titanium Whitesilver", "Price": "~$1299.99"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_s25_plus",
+      "name": "Galaxy S25+",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-plus.jpg",
+      "description": "Samsung's premium flagship with large display and triple camera",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "4900 mAh", "ram": "12 GB"},
+      "specs": {
+        "Network": {"Technology": "GSM / CDMA / HSPA / EVDO / LTE / 5G", "5G bands": "SA/NSA/Sub6/mmWave"},
+        "Launch": {"Announced": "2025, January 22", "Status": "Available. Released 2025, February 7"},
+        "Body": {"Dimensions": "158.4 x 75.8 x 7.3 mm", "Weight": "190 g", "Build": "Glass front (Gorilla Victus 2), Armor Aluminum frame, glass back", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "6.7 inches", "Resolution": "1440 x 3120 pixels (~513 ppi)", "Protection": "Corning Gorilla Victus 2", "Refresh Rate": "120 Hz", "Peak Brightness": "2600 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core (2x4.47 GHz + 6x3.53 GHz)", "GPU": "Adreno 830"},
+        "Memory": {"Card slot": "No", "Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 10 MP (telephoto, 3x) + 12 MP (ultrawide)", "Features": "LED flash, auto-HDR, panorama", "Video": "8K@30fps, 4K@60fps"},
+        "Selfie Camera": {"Sensors": "12 MP, f/2.2 (wide)", "Video": "4K@30/60fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo speakers", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.4", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Features": {"Sensors": "Fingerprint (under display, ultrasonic), accelerometer, gyro, proximity, compass, barometer"},
+        "Battery": {"Type": "Li-Ion", "Capacity": "4900 mAh", "Charging": "45W wired, 15W wireless"},
+        "Misc": {"Colors": "Navy, Icy Blue, Mint, Silver Shadow", "Price": "~$999.99"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_s25",
+      "name": "Galaxy S25",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25.jpg",
+      "description": "Samsung's compact 2025 flagship",
+      "quick_specs": {"display": "6.2\"", "camera": "50 MP", "battery": "4000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 22", "Status": "Available. Released 2025, February 7"},
+        "Body": {"Dimensions": "146.9 x 70.1 x 7.2 mm", "Weight": "162 g", "Build": "Glass front/back, Armor Aluminum frame", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "6.2 inches", "Resolution": "1080 x 2340 pixels (~416 ppi)", "Protection": "Corning Gorilla Victus 2", "Refresh Rate": "120 Hz", "Peak Brightness": "2600 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Card slot": "No", "Internal": "128GB/256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 10 MP (telephoto, 3x) + 12 MP (ultrawide)", "Features": "LED flash, auto-HDR, panorama", "Video": "8K@30fps, 4K@60fps"},
+        "Selfie Camera": {"Sensors": "12 MP, f/2.2", "Video": "4K@30/60fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo speakers", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.4", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Battery": {"Type": "Li-Ion", "Capacity": "4000 mAh", "Charging": "25W wired, 15W wireless"},
+        "Misc": {"Colors": "Navy, Icy Blue, Mint, Silver Shadow", "Price": "~$799.99"}
+      }
+    },
+    {
+      "id": "apple_iphone_16_pro_max",
+      "name": "iPhone 16 Pro Max",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16-pro-max.jpg",
+      "description": "Apple's largest flagship with A18 Pro chip and 5x telephoto",
+      "quick_specs": {"display": "6.9\"", "camera": "48 MP", "battery": "4685 mAh", "ram": "8 GB"},
+      "specs": {
+        "Network": {"Technology": "GSM / CDMA / HSPA / EVDO / LTE / 5G", "5G bands": "SA/NSA/Sub6/mmWave"},
+        "Launch": {"Announced": "2024, September 9", "Status": "Available. Released 2024, September 20"},
+        "Body": {"Dimensions": "163 x 77.6 x 8.25 mm", "Weight": "227 g", "Build": "Titanium frame, Ceramic Shield Ultra front, textured matte glass back", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68 (dust/water resistant, up to 6m for 30 min)"},
+        "Display": {"Type": "LTPO Super Retina XDR OLED, 120Hz, HDR10, Dolby Vision, 1000 nits (typ), 2000 nits (HBM)", "Size": "6.9 inches, 113.6 cm2 (~89.7% screen-to-body ratio)", "Resolution": "1320 x 2868 pixels, 19.5:9 ratio (~460 ppi)", "Protection": "Ceramic Shield Ultra", "Refresh Rate": "120 Hz (ProMotion, adaptive 1-120Hz)", "Peak Brightness": "2000 nits (outdoor)"},
+        "Platform": {"OS": "iOS 18, upgradable to iOS 18.5", "Chipset": "Apple A18 Pro (3 nm)", "CPU": "Hexa-core (2x4.05 GHz + 4x2.42 GHz)", "GPU": "Apple GPU (6-core)"},
+        "Memory": {"Card slot": "No", "Internal": "256GB 8GB RAM, 512GB 8GB RAM, 1TB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP, f/1.78, 24mm (wide), 1/1.14\", Dual Pixel PDAF, sensor-shift OIS + 12 MP, f/2.8, 120mm (periscope telephoto), PDAF, OIS, 5x optical zoom + 48 MP, f/2.2, 13mm, 120˚ (ultrawide), Dual Pixel PDAF", "Features": "Sapphire crystal lens cover, dual-LED dual-tone flash, HDR (photo/panorama), Apple ProRAW", "Video": "4K@24/25/30/60/120fps, 1080p@25/30/60/120/240fps, 10-bit HDR, Dolby Vision HDR, ProRes, Cinematic mode, 3D"},
+        "Selfie Camera": {"Sensors": "12 MP, f/1.9, 23mm (wide), PDAF, OIS", "Features": "HDR, Cinematic mode", "Video": "4K@24/25/30/60fps, 1080p@25/30/60/120fps, gyro-EIS"},
+        "Sound": {"Loudspeaker": "Yes, with stereo speakers", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 802.11 a/b/g/n/ac/6e/7", "Bluetooth": "5.3, A2DP, LE", "Positioning": "GPS, GLONASS, BDS, GALILEO, QZSS, NavIC", "NFC": "Yes", "USB": "USB Type-C 3.0, DisplayPort"},
+        "Features": {"Sensors": "Face ID, accelerometer, gyro, proximity, compass, barometer, LiDAR scanner, Action Button, Camera Control"},
+        "Battery": {"Type": "Li-Ion", "Capacity": "4685 mAh", "Charging": "27W wired (USB PD), 25W wireless (MagSafe), 15W wireless (Qi2)"},
+        "Misc": {"Colors": "Desert Titanium, Natural Titanium, White Titanium, Black Titanium", "Price": "~$1199"}
+      }
+    },
+    {
+      "id": "apple_iphone_16_pro",
+      "name": "iPhone 16 Pro",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16-pro.jpg",
+      "description": "Apple's pro flagship with A18 Pro chip and advanced camera system",
+      "quick_specs": {"display": "6.3\"", "camera": "48 MP", "battery": "3582 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 9", "Status": "Available. Released 2024, September 20"},
+        "Body": {"Dimensions": "149.6 x 71.5 x 8.25 mm", "Weight": "199 g", "Build": "Titanium frame, Ceramic Shield Ultra", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO Super Retina XDR OLED, 120Hz, HDR10, Dolby Vision", "Size": "6.3 inches", "Resolution": "1206 x 2622 pixels (~460 ppi)", "Protection": "Ceramic Shield Ultra", "Refresh Rate": "120 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 18", "Chipset": "Apple A18 Pro (3 nm)", "CPU": "Hexa-core", "GPU": "Apple GPU (6-core)"},
+        "Memory": {"Card slot": "No", "Internal": "128GB/256GB/512GB/1TB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide) + 12 MP (5x telephoto) + 48 MP (ultrawide)", "Features": "ProRAW, ProRes, Cinematic mode", "Video": "4K@120fps, Dolby Vision HDR"},
+        "Selfie Camera": {"Sensors": "12 MP, f/1.9, PDAF, OIS", "Video": "4K@60fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.3", "NFC": "Yes", "USB": "USB Type-C 3.0"},
+        "Battery": {"Type": "Li-Ion", "Capacity": "3582 mAh", "Charging": "27W wired, 25W MagSafe"},
+        "Misc": {"Colors": "Desert Titanium, Natural Titanium, White Titanium, Black Titanium", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "apple_iphone_16",
+      "name": "iPhone 16",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16.jpg",
+      "description": "Apple's mainstream flagship with A18 chip and new Camera Control",
+      "quick_specs": {"display": "6.1\"", "camera": "48 MP", "battery": "3561 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 9", "Status": "Available"},
+        "Body": {"Dimensions": "147.6 x 71.6 x 7.8 mm", "Weight": "170 g", "Build": "Aluminum frame, Ceramic Shield", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "Super Retina XDR OLED, 60Hz, HDR10, Dolby Vision", "Size": "6.1 inches", "Resolution": "1179 x 2556 pixels (~461 ppi)", "Refresh Rate": "60 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 18", "Chipset": "Apple A18 (3 nm)", "CPU": "Hexa-core", "GPU": "Apple GPU (5-core)"},
+        "Memory": {"Card slot": "No", "Internal": "128GB/256GB/512GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide) + 12 MP (ultrawide)", "Video": "4K@60fps, Dolby Vision"},
+        "Selfie Camera": {"Sensors": "12 MP, f/1.9", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "3561 mAh", "Charging": "27W wired, 25W MagSafe"},
+        "Misc": {"Colors": "Black, White, Pink, Teal, Ultramarine", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "google_pixel_9_pro",
+      "name": "Pixel 9 Pro",
+      "brand": "Google",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/google-pixel-9-pro.jpg",
+      "description": "Google's AI-powered flagship with Tensor G4 chip",
+      "quick_specs": {"display": "6.3\"", "camera": "50 MP", "battery": "4700 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, August 13", "Status": "Available"},
+        "Body": {"Dimensions": "152.8 x 72 x 8.5 mm", "Weight": "199 g", "Build": "Aluminum frame, Gorilla Victus 2", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+, 1800 nits (HBM), 2050 nits (peak)", "Size": "6.3 inches", "Resolution": "1280 x 2856 pixels (~495 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "2050 nits"},
+        "Platform": {"OS": "Android 14, upgradable to Android 15", "Chipset": "Google Tensor G4 (4 nm)", "CPU": "Octa-core (1x3.1 GHz + 3x2.6 GHz + 4x1.95 GHz)", "GPU": "Immortalis-G715s MC7"},
+        "Memory": {"Card slot": "No", "Internal": "128GB/256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 48 MP (5x telephoto, OIS) + 50 MP (ultrawide, AF)", "Features": "AI editing, Magic Eraser, Best Take, Photo Unblur", "Video": "8K@30fps, 4K@60fps"},
+        "Selfie Camera": {"Sensors": "42 MP, f/2.2, ultrawide, AF", "Video": "4K@30fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.3", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Features": {"Sensors": "Fingerprint (under display, optical), accelerometer, gyro, proximity, compass, barometer, Gemini Nano AI"},
+        "Battery": {"Capacity": "4700 mAh", "Charging": "27W wired, 21W wireless"},
+        "Misc": {"Colors": "Obsidian, Porcelain, Hazel, Rose Quartz", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "google_pixel_9_pro_xl",
+      "name": "Pixel 9 Pro XL",
+      "brand": "Google",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/google-pixel9-pro-xl.jpg",
+      "description": "Google's largest AI flagship with Tensor G4",
+      "quick_specs": {"display": "6.8\"", "camera": "50 MP", "battery": "5060 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, August 13", "Status": "Available"},
+        "Body": {"Dimensions": "162.8 x 76.6 x 8.5 mm", "Weight": "221 g", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+", "Size": "6.8 inches", "Resolution": "1344 x 2992 pixels (~486 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "2050 nits"},
+        "Platform": {"OS": "Android 14", "Chipset": "Google Tensor G4 (4 nm)", "CPU": "Octa-core", "GPU": "Immortalis-G715s MC7"},
+        "Memory": {"Internal": "128GB/256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 48 MP (5x telephoto) + 50 MP (ultrawide)", "Video": "8K@30fps, 4K@60fps"},
+        "Battery": {"Capacity": "5060 mAh", "Charging": "37W wired, 23W wireless"},
+        "Misc": {"Colors": "Obsidian, Porcelain, Hazel, Rose Quartz", "Price": "~$1099"}
+      }
+    },
+    {
+      "id": "oneplus_13",
+      "name": "OnePlus 13",
+      "brand": "OnePlus",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oneplus-13.jpg",
+      "description": "OnePlus flagship with Snapdragon 8 Elite and Hasselblad cameras",
+      "quick_specs": {"display": "6.82\"", "camera": "50 MP", "battery": "6000 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 31", "Status": "Available"},
+        "Body": {"Dimensions": "162.9 x 76.5 x 8.5 mm", "Weight": "213 g", "Build": "Glass front/back, aluminum frame", "SIM": "Dual Nano-SIM", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision, 1600 nits (HBM)", "Size": "6.82 inches", "Resolution": "1440 x 3168 pixels (~510 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, OxygenOS 15", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core (2x4.32 GHz + 6x3.53 GHz)", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (3x telephoto, OIS) + 50 MP (ultrawide)", "Features": "Hasselblad Color Science, LED flash, HDR", "Video": "8K@24fps, 4K@60fps, Dolby Vision"},
+        "Selfie Camera": {"Sensors": "32 MP, f/2.4", "Video": "4K@30fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.4", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Features": {"Sensors": "Fingerprint (under display, ultrasonic), accelerometer, gyro, proximity, compass, IR blaster"},
+        "Battery": {"Capacity": "6000 mAh", "Charging": "100W wired, 50W wireless"},
+        "Misc": {"Colors": "Black Eclipse, Arctic Dawn, Midnight Ocean", "Price": "~$899"}
+      }
+    },
+    {
+      "id": "oneplus_12",
+      "name": "OnePlus 12",
+      "brand": "OnePlus",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oneplus-12-global.jpg",
+      "description": "OnePlus flagship with Snapdragon 8 Gen 3 and 100W charging",
+      "quick_specs": {"display": "6.82\"", "camera": "50 MP", "battery": "5400 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2023, December 5", "Status": "Available"},
+        "Body": {"Dimensions": "164.3 x 75.8 x 9.15 mm", "Weight": "220 g", "IP Rating": "IP65"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.82 inches", "Resolution": "1440 x 3168 pixels (~510 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 14, OxygenOS 14", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 64 MP (3x telephoto) + 48 MP (ultrawide)", "Features": "Hasselblad Color Science", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "5400 mAh", "Charging": "100W wired, 50W wireless"},
+        "Misc": {"Colors": "Flowy Emerald, Silky Black", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "xiaomi_15_ultra",
+      "name": "Xiaomi 15 Ultra",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-15-ultra.jpg",
+      "description": "Xiaomi's camera king with Leica optics and 1-inch sensor",
+      "quick_specs": {"display": "6.73\"", "camera": "50 MP (1-inch sensor)", "battery": "5800 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, February 24", "Status": "Available"},
+        "Body": {"Dimensions": "161.8 x 75.8 x 9.1 mm", "Weight": "229 g", "Build": "Glass front/back, aluminum frame", "SIM": "Dual Nano-SIM", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.73 inches", "Resolution": "1440 x 3200 pixels (~521 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "3200 nits"},
+        "Platform": {"OS": "Android 15, HyperOS 2", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP, f/1.63, 23mm (wide), 1/0.98\" sensor, PDAF, OIS + 50 MP (periscope, 5x) + 50 MP (ultrawide, AF)", "Features": "Leica Summilux optics, Leica Authentic/Vibrant modes", "Video": "8K@24fps, 4K@60/120fps, Dolby Vision"},
+        "Selfie Camera": {"Sensors": "32 MP, f/2.0", "Video": "4K@30fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo", "3.5mm jack": "No"},
+        "Comms": {"WLAN": "Wi-Fi 7", "Bluetooth": "5.4", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Features": {"Sensors": "Fingerprint (under display, ultrasonic), accelerometer, gyro, proximity, compass, barometer, IR blaster"},
+        "Battery": {"Capacity": "5800 mAh", "Charging": "90W wired, 50W wireless"},
+        "Misc": {"Colors": "Black, White, Silver", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "xiaomi_15_pro",
+      "name": "Xiaomi 15 Pro",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-15-pro.jpg",
+      "description": "Xiaomi's pro flagship with Leica cameras",
+      "quick_specs": {"display": "6.73\"", "camera": "50 MP", "battery": "6100 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 29", "Status": "Available"},
+        "Body": {"Dimensions": "160.1 x 75 x 8.35 mm", "Weight": "213 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.73 inches", "Resolution": "1440 x 3200 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3200 nits"},
+        "Platform": {"OS": "Android 15, HyperOS 2", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 50 MP (telephoto) + 50 MP (ultrawide)", "Features": "Leica optics", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "6100 mAh", "Charging": "90W wired, 50W wireless"},
+        "Misc": {"Colors": "Black, White, Green", "Price": "~$749"}
+      }
+    },
+    {
+      "id": "huawei_pura_90_pro_plus",
+      "name": "Pura 90 Pro+",
+      "brand": "Huawei",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/huawei-pura-90-pro-plus.jpg",
+      "description": "Huawei's ultimate camera flagship with XMAGE imaging",
+      "quick_specs": {"display": "6.8\"", "camera": "50 MP", "battery": "5700 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 18", "Status": "Available"},
+        "Body": {"Dimensions": "163.3 x 76.9 x 8.7 mm", "Weight": "226 g", "Build": "Glass front/back, aluminum frame", "SIM": "Dual Nano-SIM", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+", "Size": "6.8 inches", "Resolution": "1260 x 2844 pixels (~460 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "2500 nits"},
+        "Platform": {"OS": "HarmonyOS 5.0", "Chipset": "Kirin 9020 (7 nm)", "CPU": "Octa-core", "GPU": "Maleoon 920"},
+        "Memory": {"Internal": "256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 48 MP (periscope, 3.5x) + 40 MP (ultrawide)", "Features": "XMAGE imaging, Physical aperture", "Video": "4K@60fps"},
+        "Selfie Camera": {"Sensors": "13 MP, f/2.4 + 3D ToF", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5700 mAh", "Charging": "100W wired, 80W wireless"},
+        "Misc": {"Colors": "Rococo White, Jadeite Green, Legend Black", "Price": "~$1299"}
+      }
+    },
+    {
+      "id": "huawei_pura_90",
+      "name": "Pura 90",
+      "brand": "Huawei",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/huawei-pura-90.jpg",
+      "description": "Huawei's standard flagship with XMAGE cameras",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "5200 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 18", "Status": "Available"},
+        "Body": {"Dimensions": "157.5 x 74.3 x 7.9 mm", "Weight": "207 g", "IP Rating": "IP68"},
+        "Display": {"Type": "OLED, 120Hz, HDR10+", "Size": "6.7 inches", "Resolution": "1256 x 2760 pixels", "Refresh Rate": "120 Hz"},
+        "Platform": {"OS": "HarmonyOS 5.0", "Chipset": "Kirin 9020 (7 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 12 MP (telephoto) + 12 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5200 mAh", "Charging": "66W wired, 50W wireless"},
+        "Misc": {"Colors": "Rococo White, Jadeite Green, Legend Black", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "huawei_pura_90_pro_max",
+      "name": "Pura 90 Pro Max",
+      "brand": "Huawei",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/huawei-pura-90-pro-max.jpg",
+      "description": "Huawei's most premium camera phone with advanced XMAGE system",
+      "quick_specs": {"display": "6.9\"", "camera": "50 MP", "battery": "5800 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 18", "Status": "Available"},
+        "Body": {"Dimensions": "164.5 x 77.8 x 9.1 mm", "Weight": "238 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+", "Size": "6.9 inches", "Resolution": "1344 x 2992 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "2800 nits"},
+        "Platform": {"OS": "HarmonyOS 5.0", "Chipset": "Kirin 9020 (7 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, variable aperture, OIS) + 48 MP (periscope, 5x, OIS) + 40 MP (ultrawide)", "Features": "XMAGE Ultra, physical variable aperture f/1.4-f/4.0", "Video": "4K@60fps, 8K@24fps"},
+        "Battery": {"Capacity": "5800 mAh", "Charging": "100W wired, 80W wireless"},
+        "Misc": {"Colors": "Rococo White, Legend Black, Jadeite Green", "Price": "~$1499"}
+      }
+    },
+    {
+      "id": "sony_xperia_1_vi",
+      "name": "Xperia 1 VI",
+      "brand": "Sony",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/sony-xperia-1-vi.jpg",
+      "description": "Sony's multimedia flagship with pro camera controls",
+      "quick_specs": {"display": "6.5\"", "camera": "52 MP", "battery": "5000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, May 15", "Status": "Available"},
+        "Body": {"Dimensions": "162 x 74.4 x 8.2 mm", "Weight": "192 g", "IP Rating": "IP68"},
+        "Display": {"Type": "OLED, 120Hz, HDR BT.2020", "Size": "6.5 inches", "Resolution": "1080 x 2340 pixels (~396 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "1500 nits"},
+        "Platform": {"OS": "Android 14", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "52 MP (wide, OIS, Exmor T) + 12 MP (telephoto, 3.5-7.1x continuous zoom) + 12 MP (ultrawide)", "Features": "BIONZ XR, CineAlta Pro video mode, real-time eye AF", "Video": "4K@120fps, S-Cinetone, 120fps slow-mo"},
+        "Selfie Camera": {"Sensors": "12 MP, f/2.0", "Video": "4K@30fps"},
+        "Sound": {"Loudspeaker": "Yes, stereo (front)", "3.5mm jack": "Yes"},
+        "Comms": {"WLAN": "Wi-Fi 6E/7", "Bluetooth": "5.4", "NFC": "Yes", "USB": "USB Type-C 3.2"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "30W wired, 15W wireless"},
+        "Misc": {"Colors": "Black, Platinum Silver, Khaki Green, Scarlet", "Price": "~$1399"}
+      }
+    },
+    {
+      "id": "nothing_phone_3",
+      "name": "Phone (3)",
+      "brand": "Nothing",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/nothing-phone-3.jpg",
+      "description": "Nothing's flagship with transparent Glyph Interface and AI features",
+      "quick_specs": {"display": "6.75\"", "camera": "50 MP", "battery": "5500 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 4", "Status": "Available"},
+        "Body": {"Dimensions": "162 x 76.2 x 8.2 mm", "Weight": "196 g", "Build": "Glass front/back, aluminum frame, transparent design", "IP Rating": "IP65"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.75 inches", "Resolution": "1264 x 2812 pixels (~457 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "1800 nits"},
+        "Platform": {"OS": "Android 15, Nothing OS 3.1", "Chipset": "Qualcomm Snapdragon 8s Gen 4 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 735"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8/12GB RAM", "RAM": "8/12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (telephoto, 2x) + 50 MP (ultrawide)", "Features": "Glyph Interface LED, HDR", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "5500 mAh", "Charging": "65W wired, 15W wireless"},
+        "Misc": {"Colors": "White, Black, Gray", "Price": "~$599"}
+      }
+    },
+    {
+      "id": "oppo_find_x8_pro",
+      "name": "Find X8 Pro",
+      "brand": "OPPO",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oppo-find-x8-pro.jpg",
+      "description": "OPPO's camera flagship with Hasselblad partnership",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5910 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 24", "Status": "Available"},
+        "Body": {"Dimensions": "162.3 x 76.7 x 8.2 mm", "Weight": "215 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.78 inches", "Resolution": "1264 x 2780 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, ColorOS 15", "Chipset": "MediaTek Dimensity 9400 (3 nm)", "CPU": "Octa-core", "GPU": "Immortalis-G925 MC12"},
+        "Memory": {"Internal": "256GB/512GB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 50 MP (periscope, 3x) + 50 MP (periscope, 6x) + 50 MP (ultrawide)", "Features": "Hasselblad Color Science", "Video": "4K@60fps, Dolby Vision"},
+        "Battery": {"Capacity": "5910 mAh", "Charging": "80W wired, 50W wireless"},
+        "Misc": {"Colors": "Space Black, Pearl White", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "vivo_x200_pro",
+      "name": "X200 Pro",
+      "brand": "Vivo",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/vivo-x200-pro.jpg",
+      "description": "Vivo's camera flagship with ZEISS optics",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "6000 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 14", "Status": "Available"},
+        "Body": {"Dimensions": "164.1 x 75 x 8.3 mm", "Weight": "223 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1260 x 2800 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, Funtouch 15", "Chipset": "MediaTek Dimensity 9400 (3 nm)", "CPU": "Octa-core", "GPU": "Immortalis-G925"},
+        "Memory": {"Internal": "256GB/512GB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, 1/1.28\") + 50 MP (periscope, 3.7x) + 50 MP (ultrawide)", "Features": "ZEISS T* Coating, APO telephoto", "Video": "4K@120fps, 8K@30fps"},
+        "Battery": {"Capacity": "6000 mAh", "Charging": "90W wired, 30W wireless"},
+        "Misc": {"Colors": "Titanium Gray, Cosmos Black", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "motorola_edge_60_ultra",
+      "name": "Edge 60 Ultra",
+      "brand": "Motorola",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/motorola-edge-60-ultra.jpg",
+      "description": "Motorola's flagship with impressive specs and wooden back option",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5500 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January", "Status": "Available"},
+        "Body": {"Dimensions": "161.2 x 73.8 x 8.1 mm", "Weight": "198 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.78 inches", "Resolution": "1220 x 2712 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, Hello UI", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (periscope, 3x) + 50 MP (ultrawide)", "Video": "8K@30fps, 4K@60fps"},
+        "Battery": {"Capacity": "5500 mAh", "Charging": "125W wired, 50W wireless"},
+        "Misc": {"Colors": "Forest, Basalt, Birch", "Price": "~$899"}
+      }
+    },
+    {
+      "id": "realme_gt_7_pro",
+      "name": "GT 7 Pro",
+      "brand": "Realme",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/realme-gt-7-pro.jpg",
+      "description": "Realme's flagship killer with top-tier specs at lower price",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "6500 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, November 26", "Status": "Available"},
+        "Body": {"Dimensions": "162.5 x 76.1 x 8.55 mm", "Weight": "222.8 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1264 x 2780 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "6500 nits"},
+        "Platform": {"OS": "Android 15, Realme UI 6.0", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS, Sony IMX906) + 50 MP (periscope, 3x) + 8 MP (ultrawide)", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "6500 mAh", "Charging": "120W wired"},
+        "Misc": {"Colors": "Mars Orange, Galaxy Grey", "Price": "~$599"}
+      }
+    },
+    {
+      "id": "asus_rog_phone_9_pro",
+      "name": "ROG Phone 9 Pro",
+      "brand": "ASUS",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/asus-rog-phone-9-pro.jpg",
+      "description": "ASUS gaming flagship with AeroActive cooler and AMOLED display",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5800 mAh", "ram": "16/24 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, November 19", "Status": "Available"},
+        "Body": {"Dimensions": "163.8 x 77 x 8.9 mm", "Weight": "227 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 185Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1080 x 2400 pixels", "Refresh Rate": "185 Hz", "Peak Brightness": "2500 nits"},
+        "Platform": {"OS": "Android 15, ROG UI", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB/1TB 16/24GB RAM", "RAM": "16/24 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 13 MP (telephoto, 3x) + 13 MP (ultrawide)", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "5800 mAh", "Charging": "65W wired"},
+        "Misc": {"Colors": "Phantom Black, Storm White", "Price": "~$1099"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_z_fold6",
+      "name": "Galaxy Z Fold6",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-z-fold6.jpg",
+      "description": "Samsung's foldable flagship with Galaxy AI",
+      "quick_specs": {"display": "7.6\" (inner) / 6.3\" (cover)", "camera": "50 MP", "battery": "4400 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, July 10", "Status": "Available"},
+        "Body": {"Dimensions": "153.5 x 132.6 x 5.6 mm (unfolded), 153.5 x 68.1 x 12.1 mm (folded)", "Weight": "239 g", "Build": "Armor Aluminum frame", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP48"},
+        "Display": {"Type": "Foldable Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "7.6 inches inner / 6.3 inches cover", "Resolution": "1856 x 2160 pixels (inner) / 968 x 2376 (cover)", "Refresh Rate": "120 Hz"},
+        "Platform": {"OS": "Android 14, One UI 6.1", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB/1TB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 10 MP (3x telephoto) + 12 MP (ultrawide)", "Video": "8K@30fps, 4K@60fps"},
+        "Battery": {"Capacity": "4400 mAh", "Charging": "25W wired, 15W wireless"},
+        "Misc": {"Colors": "Silver Shadow, Pink, Navy, Crafted Black", "Price": "~$1899"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_z_flip6",
+      "name": "Galaxy Z Flip6",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-z-flip6.jpg",
+      "description": "Samsung's clamshell foldable with Galaxy AI",
+      "quick_specs": {"display": "6.7\" (inner) / 3.4\" (cover)", "camera": "50 MP", "battery": "4000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, July 10", "Status": "Available"},
+        "Body": {"Dimensions": "165.1 x 71.9 x 6.9 mm (unfolded), 85.1 x 71.9 x 14.9 mm (folded)", "Weight": "187 g", "IP Rating": "IP48"},
+        "Display": {"Type": "Foldable Dynamic AMOLED 2X, 120Hz", "Size": "6.7 inches inner / 3.4 inches cover", "Refresh Rate": "120 Hz"},
+        "Platform": {"OS": "Android 14", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 12 MP (ultrawide)", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "4000 mAh", "Charging": "25W wired, 15W wireless"},
+        "Misc": {"Colors": "Silver Shadow, Yellow, Blue, Mint", "Price": "~$1099"}
+      }
+    },
+    {
+      "id": "google_pixel_9",
+      "name": "Pixel 9",
+      "brand": "Google",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/google-pixel-9.jpg",
+      "description": "Google's standard Pixel with Tensor G4 and AI features",
+      "quick_specs": {"display": "6.3\"", "camera": "50 MP", "battery": "4700 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, August 13", "Status": "Available"},
+        "Body": {"Dimensions": "152.8 x 72 x 8.5 mm", "Weight": "198 g", "IP Rating": "IP68"},
+        "Display": {"Type": "OLED, 120Hz, HDR10+", "Size": "6.3 inches", "Resolution": "1080 x 2424 pixels (~421 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "1800 nits"},
+        "Platform": {"OS": "Android 14", "Chipset": "Google Tensor G4 (4 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "128GB/256GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 48 MP (ultrawide, AF)", "Features": "AI editing, Magic Eraser", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "4700 mAh", "Charging": "27W wired, 15W wireless"},
+        "Misc": {"Colors": "Obsidian, Porcelain, Wintergreen, Peony", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_a56",
+      "name": "Galaxy A56",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a56.jpg",
+      "description": "Samsung's popular mid-range with premium features",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "5000 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 13", "Status": "Available"},
+        "Body": {"Dimensions": "163.2 x 77.4 x 7.9 mm", "Weight": "197 g", "IP Rating": "IP67"},
+        "Display": {"Type": "Super AMOLED, 120Hz", "Size": "6.7 inches", "Resolution": "1080 x 2340 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1800 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Samsung Exynos 1580 (4 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "128GB/256GB 6/8GB RAM", "RAM": "6/8 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 12 MP (ultrawide) + 5 MP (macro)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "45W wired"},
+        "Misc": {"Colors": "Awesome Iceblue, Awesome Lilac, Awesome Navy, Awesome Graphite", "Price": "~$449"}
+      }
+    },
+    {
+      "id": "poco_x7_pro",
+      "name": "POCO X7 Pro",
+      "brand": "POCO",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-poco-x7-pro.jpg",
+      "description": "POCO's performance mid-ranger with Dimensity 8400 Ultra",
+      "quick_specs": {"display": "6.67\"", "camera": "50 MP", "battery": "6000 mAh", "ram": "8/12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 9", "Status": "Available"},
+        "Body": {"Dimensions": "160.8 x 75 x 8.3 mm", "Weight": "195 g", "IP Rating": "IP67"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.67 inches", "Resolution": "1220 x 2712 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3200 nits"},
+        "Platform": {"OS": "Android 15, HyperOS 2", "Chipset": "MediaTek Dimensity 8400 Ultra (4 nm)", "CPU": "Octa-core", "GPU": "Mali-G720 MC7"},
+        "Memory": {"Internal": "256GB/512GB 8/12GB RAM", "RAM": "8/12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS, Sony IMX882) + 8 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "6000 mAh", "Charging": "90W wired"},
+        "Misc": {"Colors": "Yellow, Black, Green", "Price": "~$299"}
+      }
+    },
+    {
+      "id": "redmi_note_14_pro_plus",
+      "name": "Redmi Note 14 Pro+",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-note-14-pro-plus.jpg",
+      "description": "Xiaomi's popular mid-range with 200MP camera",
+      "quick_specs": {"display": "6.67\"", "camera": "200 MP", "battery": "5110 mAh", "ram": "8/12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 9", "Status": "Available"},
+        "Body": {"Dimensions": "162.5 x 74.7 x 8.1 mm", "Weight": "190 g", "IP Rating": "IP68"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.67 inches", "Resolution": "1220 x 2712 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3000 nits"},
+        "Platform": {"OS": "Android 14, HyperOS 2", "Chipset": "Qualcomm Snapdragon 7s Gen 3 (4 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8/12GB RAM", "RAM": "8/12 GB"},
+        "Main Camera": {"Sensors": "200 MP (wide, OIS, Samsung HP3) + 8 MP (ultrawide) + 2 MP (macro)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5110 mAh", "Charging": "45W wired"},
+        "Misc": {"Colors": "Titan Black, Phantom Purple, Frost Blue", "Price": "~$349"}
+      }
+    },
+    {
+      "id": "iphone_15_pro_max",
+      "name": "iPhone 15 Pro Max",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-15-pro-max.jpg",
+      "description": "Apple's previous-gen flagship with A17 Pro and titanium design",
+      "quick_specs": {"display": "6.7\"", "camera": "48 MP", "battery": "4441 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2023, September 12", "Status": "Available"},
+        "Body": {"Dimensions": "159.9 x 76.7 x 8.25 mm", "Weight": "221 g", "Build": "Titanium frame, Ceramic Shield", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO Super Retina XDR OLED, 120Hz, HDR10, Dolby Vision", "Size": "6.7 inches", "Resolution": "1290 x 2796 pixels (~460 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 17, upgradable to iOS 18", "Chipset": "Apple A17 Pro (3 nm)", "CPU": "Hexa-core", "GPU": "Apple GPU (6-core)"},
+        "Memory": {"Internal": "256GB/512GB/1TB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide, OIS) + 12 MP (5x telephoto, OIS) + 12 MP (ultrawide)", "Features": "ProRAW, ProRes, Cinematic mode", "Video": "4K@60fps, ProRes, Cinematic mode"},
+        "Battery": {"Capacity": "4441 mAh", "Charging": "27W wired, 15W MagSafe"},
+        "Misc": {"Colors": "Natural Titanium, Blue Titanium, White Titanium, Black Titanium", "Price": "~$1199"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_s24_ultra",
+      "name": "Galaxy S24 Ultra",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s24-ultra.jpg",
+      "description": "Samsung's previous gen ultra flagship with S Pen and titanium frame",
+      "quick_specs": {"display": "6.8\"", "camera": "200 MP", "battery": "5000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, January 17", "Status": "Available"},
+        "Body": {"Dimensions": "162.3 x 79 x 8.6 mm", "Weight": "232 g", "Build": "Titanium frame, Gorilla Armor", "SIM": "Nano-SIM and eSIM", "IP Rating": "IP68"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "6.8 inches", "Resolution": "1440 x 3120 pixels (~505 ppi)", "Refresh Rate": "120 Hz", "Peak Brightness": "2600 nits"},
+        "Platform": {"OS": "Android 14, One UI 6.1", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB/1TB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "200 MP (wide, OIS) + 50 MP (5x telephoto) + 10 MP (3x telephoto) + 12 MP (ultrawide)", "Video": "8K@30fps, 4K@60fps"},
+        "Selfie Camera": {"Sensors": "12 MP, f/2.2", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "45W wired, 15W wireless"},
+        "Misc": {"Colors": "Titanium Gray, Titanium Black, Titanium Violet, Titanium Yellow", "Price": "~$1299"}
+      }
+    },
+    {
+      "id": "oneplus_13r",
+      "name": "OnePlus 13R",
+      "brand": "OnePlus",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oneplus-13r.jpg",
+      "description": "OnePlus mid-range flagship killer",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "6000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 7", "Status": "Available"},
+        "Body": {"Dimensions": "161.7 x 75.8 x 8 mm", "Weight": "206 g", "IP Rating": "IP65"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1264 x 2780 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, OxygenOS 15", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS, Sony LYT-700) + 50 MP (2x telephoto) + 8 MP (ultrawide)", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "6000 mAh", "Charging": "80W wired"},
+        "Misc": {"Colors": "Nebula Noir, Astral Trail", "Price": "~$599"}
+      }
+    },
+    {
+      "id": "xiaomi_14_ultra",
+      "name": "Xiaomi 14 Ultra",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-14-ultra.jpg",
+      "description": "Xiaomi's previous gen camera flagship with Leica lenses",
+      "quick_specs": {"display": "6.73\"", "camera": "50 MP (1-inch sensor)", "battery": "5300 mAh", "ram": "16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, February 22", "Status": "Available"},
+        "Body": {"Dimensions": "161.4 x 75.3 x 9.2 mm", "Weight": "227 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.73 inches", "Resolution": "1440 x 3200 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3000 nits"},
+        "Platform": {"OS": "Android 14, HyperOS", "Chipset": "Qualcomm Snapdragon 8 Gen 3 (4 nm)", "CPU": "Octa-core", "GPU": "Adreno 750"},
+        "Memory": {"Internal": "256GB/512GB/1TB 16GB RAM", "RAM": "16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, 1/1.3\", variable aperture f/1.63-f/4.0, OIS) + 50 MP (3.2x telephoto) + 50 MP (5x periscope) + 12 MP (ultrawide)", "Features": "Leica Summilux, 4 Leica lenses", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "5300 mAh", "Charging": "90W wired, 50W wireless"},
+        "Misc": {"Colors": "Black, White", "Price": "~$1199"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_s24_fe",
+      "name": "Galaxy S24 FE",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s24-fe.jpg",
+      "description": "Samsung's fan edition flagship with key S24 features at a lower price",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "4700 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 26", "Status": "Available"},
+        "Body": {"Dimensions": "162 x 77.3 x 8 mm", "Weight": "213 g", "IP Rating": "IP68"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "6.7 inches", "Resolution": "1080 x 2340 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1900 nits"},
+        "Platform": {"OS": "Android 14, One UI 6.1", "Chipset": "Samsung Exynos 2400e (4 nm)", "CPU": "Deca-core"},
+        "Memory": {"Internal": "128GB/256GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 8 MP (3x telephoto) + 12 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "4700 mAh", "Charging": "25W wired, 15W wireless"},
+        "Misc": {"Colors": "Blue, Graphite, Gray, Mint, Yellow", "Price": "~$649"}
+      }
+    },
+    {
+      "id": "nothing_phone_2a_plus",
+      "name": "Phone (2a) Plus",
+      "brand": "Nothing",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/nothing-phone-2a-plus.jpg",
+      "description": "Nothing's mid-range with Glyph interface and unique design",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "5000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, July 31", "Status": "Available"},
+        "Body": {"Dimensions": "161.7 x 76.3 x 8.6 mm", "Weight": "190 g"},
+        "Display": {"Type": "AMOLED, 120Hz", "Size": "6.7 inches", "Resolution": "1080 x 2412 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1300 nits"},
+        "Platform": {"OS": "Android 14, Nothing OS 2.6", "Chipset": "MediaTek Dimensity 7350 Pro (4 nm)"},
+        "Memory": {"Internal": "256GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "50W wired"},
+        "Misc": {"Colors": "Gray, Black", "Price": "~$399"}
+      }
+    },
+    {
+      "id": "iphone_15",
+      "name": "iPhone 15",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-15.jpg",
+      "description": "Apple's standard iPhone with Dynamic Island and USB-C",
+      "quick_specs": {"display": "6.1\"", "camera": "48 MP", "battery": "3349 mAh", "ram": "6 GB"},
+      "specs": {
+        "Launch": {"Announced": "2023, September 12", "Status": "Available"},
+        "Body": {"Dimensions": "147.6 x 71.6 x 7.8 mm", "Weight": "171 g", "IP Rating": "IP68"},
+        "Display": {"Type": "Super Retina XDR OLED, 60Hz, HDR10, Dolby Vision", "Size": "6.1 inches", "Resolution": "1179 x 2556 pixels", "Refresh Rate": "60 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 17", "Chipset": "Apple A16 Bionic (4 nm)", "CPU": "Hexa-core"},
+        "Memory": {"Internal": "128GB/256GB/512GB 6GB RAM", "RAM": "6 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide) + 12 MP (ultrawide)", "Video": "4K@60fps, Cinematic mode"},
+        "Battery": {"Capacity": "3349 mAh", "Charging": "20W wired, 15W MagSafe"},
+        "Misc": {"Colors": "Black, Blue, Green, Yellow, Pink", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_a36",
+      "name": "Galaxy A36",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a36.jpg",
+      "description": "Samsung's best-selling budget phone with AMOLED display",
+      "quick_specs": {"display": "6.6\"", "camera": "50 MP", "battery": "5000 mAh", "ram": "6/8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 13", "Status": "Available"},
+        "Body": {"Dimensions": "162.1 x 77.4 x 7.4 mm", "Weight": "186 g", "IP Rating": "IP67"},
+        "Display": {"Type": "Super AMOLED, 120Hz", "Size": "6.6 inches", "Resolution": "1080 x 2340 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1100 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Qualcomm Snapdragon 6 Gen 3 (4 nm)"},
+        "Memory": {"Internal": "128GB/256GB 6/8GB RAM", "RAM": "6/8 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 8 MP (ultrawide) + 5 MP (macro)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "25W wired"},
+        "Misc": {"Colors": "Awesome Iceblue, Awesome Lilac, Awesome Navy, Awesome Graphite", "Price": "~$299"}
+      }
+    },
+    {
+      "id": "oppo_find_x8",
+      "name": "Find X8",
+      "brand": "OPPO",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oppo-find-x8.jpg",
+      "description": "OPPO's standard flagship with Dimensity 9400",
+      "quick_specs": {"display": "6.59\"", "camera": "50 MP", "battery": "5630 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 24", "Status": "Available"},
+        "Body": {"Dimensions": "157.3 x 74.3 x 7.85 mm", "Weight": "193 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.59 inches", "Resolution": "1256 x 2760 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, ColorOS 15", "Chipset": "MediaTek Dimensity 9400 (3 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 50 MP (3x telephoto) + 50 MP (ultrawide)", "Features": "Hasselblad Color Science", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "5630 mAh", "Charging": "80W wired, 50W wireless"},
+        "Misc": {"Colors": "Space Black, Star Grey", "Price": "~$799"}
+      }
+    },
+    {
+      "id": "iqoo_13",
+      "name": "iQOO 13",
+      "brand": "iQOO",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/vivo-iqoo-13.jpg",
+      "description": "iQOO's gaming flagship with Snapdragon 8 Elite",
+      "quick_specs": {"display": "6.82\"", "camera": "50 MP", "battery": "6000 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 30", "Status": "Available"},
+        "Body": {"Dimensions": "163.4 x 75.8 x 8.1 mm", "Weight": "213 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 144Hz, HDR10+", "Size": "6.82 inches", "Resolution": "1440 x 3168 pixels", "Refresh Rate": "144 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 15, Funtouch 15", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto) + 50 MP (ultrawide)", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "6000 mAh", "Charging": "120W wired"},
+        "Misc": {"Colors": "Legend, Nardo Grey, Dark Space", "Price": "~$699"}
+      }
+    },
+    {
+      "id": "honor_magic7_pro",
+      "name": "Magic7 Pro",
+      "brand": "Honor",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/honor-magic7-pro-global.jpg",
+      "description": "Honor's flagship with AI features and periscope camera",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5850 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 6", "Status": "Available"},
+        "Body": {"Dimensions": "162.7 x 75.8 x 8.8 mm", "Weight": "223 g", "IP Rating": "IP69"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1280 x 2800 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "5000 nits"},
+        "Platform": {"OS": "Android 15, MagicOS 9.0", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 200 MP (3x periscope) + 50 MP (ultrawide)", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "5850 mAh", "Charging": "100W wired, 80W wireless"},
+        "Misc": {"Colors": "Lunar Shadow Grey, Breeze Blue", "Price": "~$899"}
+      }
+    },
+    {
+      "id": "nubia_z70_ultra",
+      "name": "Z70 Ultra",
+      "brand": "Nubia",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/zte-nubia-z70-ultra.jpg",
+      "description": "Nubia's flagship with under-display camera and 35mm main camera",
+      "quick_specs": {"display": "6.85\"", "camera": "50 MP", "battery": "6150 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, November 21", "Status": "Available"},
+        "Body": {"Dimensions": "164.1 x 76.9 x 8.6 mm", "Weight": "226 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+", "Size": "6.85 inches", "Resolution": "1216 x 2688 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "Android 15, Nebula AIOS", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB/1TB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP, f/1.59, 35mm (wide), OIS + 50 MP (periscope, 3x) + 50 MP (ultrawide)", "Features": "Under-display front camera", "Video": "8K@30fps, 4K@120fps"},
+        "Battery": {"Capacity": "6150 mAh", "Charging": "80W wired"},
+        "Misc": {"Colors": "Black, Silver, Bronze", "Price": "~$699"}
+      }
+    },
+    {
+      "id": "tecno_phantom_v_fold2",
+      "name": "Phantom V Fold2",
+      "brand": "Tecno",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/tecno-phantom-v-fold2.jpg",
+      "description": "Tecno's affordable foldable with flagship features",
+      "quick_specs": {"display": "7.85\" (inner) / 6.42\" (cover)", "camera": "50 MP", "battery": "5750 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 5", "Status": "Available"},
+        "Body": {"Dimensions": "159.6 x 142.5 x 5.5 mm (unfolded)", "Weight": "269 g", "IP Rating": "IPX4"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz", "Size": "7.85 inches inner / 6.42 inches cover", "Resolution": "2000 x 2296 pixels (inner)", "Refresh Rate": "120 Hz"},
+        "Platform": {"OS": "Android 14", "Chipset": "MediaTek Dimensity 9200+ (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto) + 50 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5750 mAh", "Charging": "70W wired"},
+        "Misc": {"Colors": "Karst Green, Ripple Blue", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "google_pixel_8a",
+      "name": "Pixel 8a",
+      "brand": "Google",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/google-pixel-8a.jpg",
+      "description": "Google's affordable Pixel with 7 years of updates",
+      "quick_specs": {"display": "6.1\"", "camera": "64 MP", "battery": "4492 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, May 14", "Status": "Available"},
+        "Body": {"Dimensions": "152.1 x 72.7 x 8.9 mm", "Weight": "188 g", "IP Rating": "IP67"},
+        "Display": {"Type": "OLED, 120Hz, HDR", "Size": "6.1 inches", "Resolution": "1080 x 2400 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "Android 14", "Chipset": "Google Tensor G3 (4 nm)", "CPU": "Nona-core"},
+        "Memory": {"Internal": "128GB/256GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "64 MP (wide, OIS) + 13 MP (ultrawide)", "Features": "Magic Eraser, Photo Unblur, AI", "Video": "4K@30/60fps"},
+        "Battery": {"Capacity": "4492 mAh", "Charging": "18W wired, 7.5W wireless"},
+        "Misc": {"Colors": "Obsidian, Porcelain, Bay, Aloe", "Price": "~$499"}
+      }
+    },
+    {
+      "id": "iphone_se_4",
+      "name": "iPhone SE (4th gen)",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-se-4.jpg",
+      "description": "Apple's affordable iPhone with modern design and A18 chip",
+      "quick_specs": {"display": "6.1\"", "camera": "48 MP", "battery": "3279 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 19", "Status": "Available"},
+        "Body": {"Dimensions": "147.7 x 71.5 x 7.8 mm", "Weight": "167 g", "IP Rating": "IP68"},
+        "Display": {"Type": "OLED, 60Hz, HDR10, Dolby Vision", "Size": "6.1 inches", "Resolution": "1179 x 2556 pixels", "Refresh Rate": "60 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 18", "Chipset": "Apple A18 (3 nm)", "CPU": "Hexa-core"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide, OIS)", "Video": "4K@60fps"},
+        "Selfie Camera": {"Sensors": "12 MP, f/1.9", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "3279 mAh", "Charging": "20W wired, 25W MagSafe"},
+        "Misc": {"Colors": "Black, White, Red, Blue", "Price": "~$429"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_s25_edge",
+      "name": "Galaxy S25 Edge",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-edge.jpg",
+      "description": "Samsung's thinnest flagship with slim design",
+      "quick_specs": {"display": "6.7\"", "camera": "200 MP", "battery": "3900 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, January 22", "Status": "Coming soon"},
+        "Body": {"Dimensions": "158.7 x 74.3 x 5.8 mm", "Weight": "163 g", "Build": "Glass front/back, titanium frame", "IP Rating": "IP68"},
+        "Display": {"Type": "Dynamic AMOLED 2X, 120Hz, HDR10+", "Size": "6.7 inches", "Resolution": "1440 x 3120 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "2600 nits"},
+        "Platform": {"OS": "Android 15, One UI 7", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "200 MP (wide, OIS) + 50 MP (3x telephoto, OIS) + 12 MP (ultrawide)", "Video": "8K@30fps, 4K@60fps"},
+        "Battery": {"Capacity": "3900 mAh", "Charging": "25W wired, 15W wireless"},
+        "Misc": {"Colors": "Titanium Silver, Titanium Black", "Price": "~$1249"}
+      }
+    },
+    {
+      "id": "redmi_turbo_4",
+      "name": "Redmi Turbo 4",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-turbo-4.jpg",
+      "description": "Xiaomi's performance mid-range with Dimensity 8400 Ultra",
+      "quick_specs": {"display": "6.67\"", "camera": "50 MP", "battery": "6550 mAh", "ram": "8/12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 27", "Status": "Available"},
+        "Body": {"Dimensions": "161.3 x 74.4 x 7.9 mm", "Weight": "192 g", "IP Rating": "IP64"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.67 inches", "Resolution": "1220 x 2712 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3000 nits"},
+        "Platform": {"OS": "Android 15, HyperOS 2", "Chipset": "MediaTek Dimensity 8400 Ultra (4 nm)"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8/12/16GB RAM", "RAM": "8/12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 8 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "6550 mAh", "Charging": "90W wired"},
+        "Misc": {"Colors": "Blue, Gray, Green", "Price": "~$249"}
+      }
+    },
+    {
+      "id": "motorola_razr_50_ultra",
+      "name": "Razr 50 Ultra",
+      "brand": "Motorola",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/motorola-razr-50-ultra.jpg",
+      "description": "Motorola's premium clamshell foldable with large cover display",
+      "quick_specs": {"display": "6.9\" (inner) / 4\" (cover)", "camera": "50 MP", "battery": "4000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, June 25", "Status": "Available"},
+        "Body": {"Dimensions": "171.3 x 73.99 x 7.09 mm (unfolded), 88.09 x 73.99 x 15.32 mm (folded)", "Weight": "189 g", "IP Rating": "IP68"},
+        "Display": {"Type": "Foldable LTPO AMOLED, 165Hz (inner), AMOLED 90Hz (cover)", "Size": "6.9 inches inner / 4 inches cover", "Resolution": "1080 x 2640 pixels (inner)", "Refresh Rate": "165 Hz"},
+        "Platform": {"OS": "Android 14", "Chipset": "Qualcomm Snapdragon 8s Gen 3 (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto, OIS)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "4000 mAh", "Charging": "45W wired, 15W wireless"},
+        "Misc": {"Colors": "Midnight Blue, Spring Green, Peach Fuzz", "Price": "~$999"}
+      }
+    },
+    {
+      "id": "samsung_galaxy_a16",
+      "name": "Galaxy A16",
+      "brand": "Samsung",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a16.jpg",
+      "description": "Samsung's ultra-affordable phone with 6 years of updates",
+      "quick_specs": {"display": "6.7\"", "camera": "50 MP", "battery": "5000 mAh", "ram": "4/6 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 7", "Status": "Available"},
+        "Body": {"Dimensions": "164.4 x 77.9 x 7.9 mm", "Weight": "192 g", "IP Rating": "IP54"},
+        "Display": {"Type": "Super AMOLED, 90Hz", "Size": "6.7 inches", "Resolution": "1080 x 2340 pixels", "Refresh Rate": "90 Hz"},
+        "Platform": {"OS": "Android 14, One UI 6.1", "Chipset": "Samsung Exynos 1330 (5 nm)"},
+        "Memory": {"Internal": "64GB/128GB/256GB 4/6GB RAM", "RAM": "4/6 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide) + 5 MP (ultrawide) + 2 MP (macro)", "Video": "1080p@30fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "25W wired"},
+        "Misc": {"Colors": "Blue Black, Gold, Light Green, Teal", "Price": "~$199"}
+      }
+    },
+    {
+      "id": "oneplus_nord_4",
+      "name": "Nord 4",
+      "brand": "OnePlus",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oneplus-nord-4.jpg",
+      "description": "OnePlus mid-range with metal unibody design",
+      "quick_specs": {"display": "6.74\"", "camera": "50 MP", "battery": "5500 mAh", "ram": "8/12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, July 16", "Status": "Available"},
+        "Body": {"Dimensions": "162.6 x 75 x 7.99 mm", "Weight": "199 g", "Build": "Metal unibody"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.74 inches", "Resolution": "1240 x 2772 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "2150 nits"},
+        "Platform": {"OS": "Android 14, OxygenOS 14", "Chipset": "Qualcomm Snapdragon 7+ Gen 3 (4 nm)"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8/12/16GB RAM", "RAM": "8/12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS, Sony LYT-600) + 8 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5500 mAh", "Charging": "100W wired"},
+        "Misc": {"Colors": "Mercurial Silver, Obsidian Midnight, Oasis Green", "Price": "~$399"}
+      }
+    },
+    {
+      "id": "xiaomi_15",
+      "name": "Xiaomi 15",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-15.jpg",
+      "description": "Xiaomi's compact flagship with Leica cameras",
+      "quick_specs": {"display": "6.36\"", "camera": "50 MP", "battery": "5400 mAh", "ram": "12/16 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, October 29", "Status": "Available"},
+        "Body": {"Dimensions": "152.3 x 71.2 x 8.08 mm", "Weight": "185 g", "IP Rating": "IP68"},
+        "Display": {"Type": "LTPO AMOLED, 120Hz, HDR10+, Dolby Vision", "Size": "6.36 inches", "Resolution": "1236 x 2670 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "3200 nits"},
+        "Platform": {"OS": "Android 15, HyperOS 2", "Chipset": "Qualcomm Snapdragon 8 Elite (3 nm)", "CPU": "Octa-core", "GPU": "Adreno 830"},
+        "Memory": {"Internal": "256GB/512GB 12/16GB RAM", "RAM": "12/16 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (telephoto) + 50 MP (ultrawide)", "Features": "Leica optics", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "5400 mAh", "Charging": "90W wired, 50W wireless"},
+        "Misc": {"Colors": "White, Black, Purple, Green", "Price": "~$649"}
+      }
+    },
+    {
+      "id": "honor_200_pro",
+      "name": "Honor 200 Pro",
+      "brand": "Honor",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/honor-200-pro.jpg",
+      "description": "Honor's portrait photography specialist with Studio Harcourt partnership",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5200 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, June 12", "Status": "Available"},
+        "Body": {"Dimensions": "163.3 x 75.2 x 8.2 mm", "Weight": "199 g", "IP Rating": "IP65"},
+        "Display": {"Type": "LTPO OLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1224 x 2700 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4000 nits"},
+        "Platform": {"OS": "Android 14, MagicOS 8", "Chipset": "Qualcomm Snapdragon 8s Gen 3 (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2.5x telephoto) + 12 MP (ultrawide)", "Features": "Studio Harcourt portrait mode", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5200 mAh", "Charging": "100W wired, 66W wireless"},
+        "Misc": {"Colors": "Ocean Cyan, Moonlight White, Black", "Price": "~$599"}
+      }
+    },
+    {
+      "id": "vivo_v40_pro",
+      "name": "V40 Pro",
+      "brand": "Vivo",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/vivo-v40-pro.jpg",
+      "description": "Vivo's camera-focused mid-range with ZEISS optics",
+      "quick_specs": {"display": "6.78\"", "camera": "50 MP", "battery": "5500 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, August 14", "Status": "Available"},
+        "Body": {"Dimensions": "164.2 x 75.1 x 7.58 mm", "Weight": "187 g", "IP Rating": "IP68"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.78 inches", "Resolution": "1260 x 2800 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "4500 nits"},
+        "Platform": {"OS": "Android 14, Funtouch 14", "Chipset": "MediaTek Dimensity 9200+ (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto) + 50 MP (ultrawide)", "Features": "ZEISS optics, Aura Light", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5500 mAh", "Charging": "80W wired"},
+        "Misc": {"Colors": "Titanium Grey, Ganges Blue, Rose Red", "Price": "~$499"}
+      }
+    },
+    {
+      "id": "apple_iphone_16_plus",
+      "name": "iPhone 16 Plus",
+      "brand": "Apple",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16-plus.jpg",
+      "description": "Apple's large-screen mainstream iPhone with A18 chip",
+      "quick_specs": {"display": "6.7\"", "camera": "48 MP", "battery": "4674 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 9", "Status": "Available"},
+        "Body": {"Dimensions": "160.9 x 77.8 x 7.8 mm", "Weight": "199 g", "IP Rating": "IP68"},
+        "Display": {"Type": "Super Retina XDR OLED, 60Hz, HDR10, Dolby Vision", "Size": "6.7 inches", "Resolution": "1290 x 2796 pixels", "Refresh Rate": "60 Hz", "Peak Brightness": "2000 nits"},
+        "Platform": {"OS": "iOS 18", "Chipset": "Apple A18 (3 nm)", "CPU": "Hexa-core"},
+        "Memory": {"Internal": "128GB/256GB/512GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide, OIS) + 12 MP (ultrawide)", "Video": "4K@60fps, Dolby Vision"},
+        "Battery": {"Capacity": "4674 mAh", "Charging": "27W wired, 25W MagSafe"},
+        "Misc": {"Colors": "Black, White, Pink, Teal, Ultramarine", "Price": "~$899"}
+      }
+    },
+    {
+      "id": "google_pixel_9a",
+      "name": "Pixel 9a",
+      "brand": "Google",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/google-pixel-9a.jpg",
+      "description": "Google's affordable Pixel with Tensor G4 and AI features",
+      "quick_specs": {"display": "6.3\"", "camera": "48 MP", "battery": "5100 mAh", "ram": "8 GB"},
+      "specs": {
+        "Launch": {"Announced": "2025, March 19", "Status": "Available. Released 2025, May 14"},
+        "Body": {"Dimensions": "154.7 x 73.3 x 8.9 mm", "Weight": "186 g", "IP Rating": "IP68"},
+        "Display": {"Type": "OLED, 120Hz, HDR", "Size": "6.3 inches", "Resolution": "1080 x 2424 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1700 nits"},
+        "Platform": {"OS": "Android 15", "Chipset": "Google Tensor G4 (4 nm)", "CPU": "Octa-core"},
+        "Memory": {"Internal": "128GB/256GB 8GB RAM", "RAM": "8 GB"},
+        "Main Camera": {"Sensors": "48 MP (wide, OIS) + 13 MP (ultrawide)", "Features": "AI editing, Magic Eraser", "Video": "4K@60fps"},
+        "Battery": {"Capacity": "5100 mAh", "Charging": "23W wired, 7.5W wireless"},
+        "Misc": {"Colors": "Iris, Porcelain, Obsidian, Peony", "Price": "~$499"}
+      }
+    },
+    {
+      "id": "xiaomi_14t_pro",
+      "name": "Xiaomi 14T Pro",
+      "brand": "Xiaomi",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-14t-pro.jpg",
+      "description": "Xiaomi's value flagship with Dimensity 9300+ and Leica cameras",
+      "quick_specs": {"display": "6.67\"", "camera": "50 MP", "battery": "5000 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, September 26", "Status": "Available"},
+        "Body": {"Dimensions": "160.4 x 75.1 x 8.39 mm", "Weight": "209 g", "IP Rating": "IP68"},
+        "Display": {"Type": "AMOLED, 144Hz, HDR10+, Dolby Vision", "Size": "6.67 inches", "Resolution": "1220 x 2712 pixels", "Refresh Rate": "144 Hz", "Peak Brightness": "4000 nits"},
+        "Platform": {"OS": "Android 14, HyperOS", "Chipset": "MediaTek Dimensity 9300+ (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB/1TB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto) + 12 MP (ultrawide)", "Features": "Leica Summilux lens", "Video": "8K@24fps, 4K@60fps"},
+        "Battery": {"Capacity": "5000 mAh", "Charging": "120W wired"},
+        "Misc": {"Colors": "Titan Gray, Titan Blue, Titan Black, Lemon Green", "Price": "~$549"}
+      }
+    },
+    {
+      "id": "oppo_reno_13_pro",
+      "name": "Reno 13 Pro",
+      "brand": "OPPO",
+      "image": "https://fdn2.gsmarena.com/vv/bigpic/oppo-reno13-pro.jpg",
+      "description": "OPPO's stylish mid-range with Dimensity 8350 and IP69",
+      "quick_specs": {"display": "6.83\"", "camera": "50 MP", "battery": "5800 mAh", "ram": "12 GB"},
+      "specs": {
+        "Launch": {"Announced": "2024, November 25", "Status": "Available"},
+        "Body": {"Dimensions": "162.7 x 75.8 x 7.55 mm", "Weight": "195 g", "IP Rating": "IP69"},
+        "Display": {"Type": "AMOLED, 120Hz, HDR10+", "Size": "6.83 inches", "Resolution": "1240 x 2800 pixels", "Refresh Rate": "120 Hz", "Peak Brightness": "1200 nits"},
+        "Platform": {"OS": "Android 15, ColorOS 15", "Chipset": "MediaTek Dimensity 8350 (4 nm)"},
+        "Memory": {"Internal": "256GB/512GB 12GB RAM", "RAM": "12 GB"},
+        "Main Camera": {"Sensors": "50 MP (wide, OIS) + 50 MP (2x telephoto) + 8 MP (ultrawide)", "Video": "4K@30fps"},
+        "Battery": {"Capacity": "5800 mAh", "Charging": "80W wired"},
+        "Misc": {"Colors": "Graphite Grey, Ivory White, Luminous Blue", "Price": "~$449"}
+      }
+    }
+  ]
+}

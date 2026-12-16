@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="./shim.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniBeacon — Nearby Device System Alert & Messaging System</title>
+  <meta name="description" content="Send system information notifications, messages, and popups to any nearby devices (iPhone, Mac, Android, Windows)." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Ambient Glow Background -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="app">
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌐</div>
+      <div>
+        <h1>Omni<span>Beacon</span></h1>
+        <div class="subtitle">Multi-Vector Nearby Device Commander • iOS / Mac / Android / Windows</div>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="openQRModal()">
+        📱 Scan QR Code Link
+      </button>
+      <a id="receiverLinkBtn" href="/receive" target="_blank" class="btn btn-primary btn-sm">
+        🔗 Open Receiver App
+      </a>
+      <div class="status-badge">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Grid ── -->
+  <div class="main-grid">
+
+    <!-- ── Left Column: Broadcast Commander ── -->
+    <aside class="sidebar">
+
+      <!-- Broadcast Control Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📢 Broadcast Commander</span>
+          <span id="active-broadcast-tag" class="badge badge-idle">Idle</span>
+        </div>
+        <div class="panel-body">
+          
+          <!-- Message Input -->
+          <div class="form-group">
+            <label class="form-label">Message Content</label>
+            <input
+              type="text"
+              class="msg-input"
+              id="msg-text"
+              placeholder="e.g. Hi, Hello, System maintenance in 5m"
+              value="Hello nearby devices!"
+              maxlength="100"
+            />
+          </div>
+
+          <!-- Quick Fill Chips -->
+          <div class="chip-container">
+            <button class="chip" onclick="setMessage('Hi nearby!')">Hi nearby!</button>
+            <button class="chip" onclick="setMessage('Hello!')">Hello!</button>
+            <button class="chip" onclick="setMessage('Check your door')">Check door</button>
+            <button class="chip" onclick="setMessage('System Alert!')">System Alert</button>
+          </div>
+
+          <!-- Urgency & Sender -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label class="form-label">Urgency Level</label>
+              <select id="msg-level" class="form-select">
+                <option value="info" selected>🟢 Info / Greeting</option>
+                <option value="warning">🟡 Warning Notice</option>
+                <option value="emergency">🔴 Emergency Alert</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label class="form-label">Sender Name</label>
+              <input type="text" id="msg-sender" class="form-input" value="OmniBeacon PC" />
+            </div>
+          </div>
+
+          <!-- Preset Target Picker -->
+          <div class="form-group">
+            <label class="form-label">Target Vector Preset</label>
+            <div class="preset-grid" id="preset-grid">
+              <div class="empty-state"><span class="spinner"></span> Loading vector presets…</div>
+            </div>
+          </div>
+
+          <!-- Broadcast Channel Toggles -->
+          <div class="channel-toggles">
+            <label class="toggle-item">
+              <input type="checkbox" id="toggle-ble" checked />
+              <span>📡 BLE Popups & Name Beacon</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="toggle-mdns" checked />
+              <span>📶 mDNS LAN Wi-Fi Signal</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="toggle-webpush" checked />
+              <span>🔔 Real-Time Web Push</span>
+            </label>
+          </div>
+
+          <!-- Duration Selector -->
+          <div class="form-group">
+            <label class="form-label">Broadcast Duration</label>
+            <div class="duration-chips" id="duration-chips">
+              <div class="dur-chip" data-sec="15">15s</div>
+              <div class="dur-chip selected" data-sec="30">30s</div>
+              <div class="dur-chip" data-sec="60">60s</div>
+              <div class="dur-chip" data-sec="120">2min</div>
+              <div class="dur-chip" data-sec="300">5min</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="msg-actions">
+            <button class="btn btn-primary btn-block" id="broadcast-send-btn" onclick="sendBroadcast()">
+              📡 Broadcast to Nearby Devices
+            </button>
+            <button class="btn btn-danger btn-block" id="broadcast-stop-btn" onclick="stopBroadcast()">
+              ⏹ Stop All Broadcasts
+            </button>
+          </div>
+
+          <!-- Status indicator -->
+          <div class="broadcast-status hidden" id="broadcast-status">
+            <div class="wave-dot" id="wave-dot"></div>
+            <span id="broadcast-msg">Broadcasting active…</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Setup Guide / Capabilities -->
+      <div class="panel tips-panel">
+        <div class="panel-header"><span class="panel-title">💡 How Nearby Devices Receive</span></div>
+        <div class="panel-body">
+          <div class="tip-item">
+            <span class="tip-icon">🍏</span>
+            <span><strong>iOS / Mac</strong>: Displays AirPods/Setup popup cards & shows dynamic message in Bluetooth scanner.</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">🤖</span>
+            <span><strong>Android</strong>: Displays Google FastPair "New Device Found" bottom sheets & Bluetooth beacons.</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">💻</span>
+            <span><strong>Windows PC</strong>: Triggers SwiftPair notification cards ("New device nearby").</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">📲</span>
+            <span><strong>Zero-Install QR Link</strong>: Any nearby phone scanning the QR code receives instant real-time OS Notifications & audio chimes!</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── Center Column: Radar & Nearby Scanner ── -->
+    <main class="main-content">
+
+      <!-- Signal Radar & Nearby Devices -->
+      <section class="panel radar-panel">
+        <div class="panel-header">
+          <span class="panel-title">📡 Live Signal Radar & Nearby Scanner</span>
+          <div class="radar-controls">
+            <button class="btn btn-secondary btn-sm" id="scan-btn" onclick="triggerScan()">🔄 Refresh Scanner</button>
+            <span id="connected-receivers-badge" class="badge badge-info">0 Connected Receivers</span>
+          </div>
+        </div>
+
+        <div class="panel-body radar-wrap">
+          
+          <!-- Radar Visualizer -->
+          <div class="radar-container">
+            <svg class="radar-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="radar-bg" cx="50%" cy="50%">
+                  <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00f0ff" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.6"/>
+                </linearGradient>
+              </defs>
+
+              <circle cx="140" cy="140" r="135" fill="url(#radar-bg)"/>
+              <circle cx="140" cy="140" r="40" fill="none" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+              <circle cx="140" cy="140" r="80" fill="none" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+              <circle cx="140" cy="140" r="120" fill="none" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+
+              <line x1="140" y1="10" x2="140" y2="270" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+              <line x1="10" y1="140" x2="270" y2="140" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+
+              <text x="143" y="103" font-size="8" fill="rgba(0,240,255,0.6)" font-family="JetBrains Mono">~3m</text>
+              <text x="143" y="63" font-size="8" fill="rgba(0,240,255,0.6)" font-family="JetBrains Mono">~6m</text>
+              <text x="143" y="23" font-size="8" fill="rgba(0,240,255,0.6)" font-family="JetBrains Mono">~10m+</text>
+
+              <g class="radar-sweep">
+                <path d="M 140 140 L 275 140 A 135 135 0 0 0 140 5 Z" fill="url(#sweep-grad)"/>
+              </g>
+
+              <circle cx="140" cy="140" r="6" fill="#00f0ff" opacity="0.9"/>
+              <circle cx="140" cy="140" r="12" fill="none" stroke="#00f0ff" stroke-width="1" opacity="0.4"/>
+              <text x="140" y="160" font-size="9" fill="rgba(255,255,255,0.8)" text-anchor="middle" font-family="Inter">HOST PC</text>
+
+              <!-- Dynamic blips inserted via JS -->
+              <g id="radar-blips-group"></g>
+            </svg>
+          </div>
+
+          <!-- Nearby Devices Table -->
+          <div class="devices-table-wrap">
+            <div class="table-header">
+              <span>Discovered Nearby Devices (<span id="device-count">0</span>)</span>
+              <span style="font-size:0.75rem;color:var(--text-3)">BT BLE & Classic + Wi-Fi</span>
+            </div>
+            <div class="device-list" id="device-list">
+              <div class="empty-state">
+                <span class="spinner"></span> Scanning nearby Bluetooth & Wi-Fi environment…
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Broadcast Channel Status & Diagnostics -->
+      <section class="panel history-panel">
+        <div class="panel-header">
+          <span class="panel-title">📊 Multi-Vector Telemetry & Active Channels</span>
+        </div>
+        <div class="panel-body grid-3">
+          
+          <div class="telemetry-card">
+            <div class="telemetry-title">📡 BLE Broadcaster</div>
+            <div id="status-ble-val" class="telemetry-value">Ready</div>
+            <div id="status-ble-desc" class="telemetry-desc">WinRT Bluetooth Advertising</div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="telemetry-title">📶 mDNS LAN Wi-Fi</div>
+            <div id="status-mdns-val" class="telemetry-value">Active</div>
+            <div id="status-mdns-desc" class="telemetry-desc">Zeroconf LAN Beacon</div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="telemetry-title">🔔 Web Push Receivers</div>
+            <div id="status-clients-val" class="telemetry-value">0 Connected</div>
+            <div id="status-clients-desc" class="telemetry-desc">Real-time WebSocket Listeners</div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div><!-- end main-grid -->
+</div><!-- end app -->
+
+<!-- QR Code Modal -->
+<div class="modal-backdrop hidden" id="qr-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📱 Scan QR Code to Receive Messages</span>
+      <button class="modal-close" onclick="closeQRModal()">×</button>
+    </div>
+    <div class="modal-body" style="text-align: center;">
+      <p style="color: var(--text-2); font-size: 0.9rem; margin-bottom: 1rem;">
+        Scan this QR Code with any iPhone, Mac, Android, or PC on your Wi-Fi network to open the Instant Receiver app:
+      </p>
+      <div class="qr-container">
+        <img id="qrImage" src="data:image/svg+xml;utf8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27180%27%20height=%27180%27%3E%3Crect%20width=%27180%27%20height=%27180%27%20fill=%27white%27/%3E%3Ctext%20x=%2790%27%20y=%2795%27%20text-anchor=%27middle%27%20font-family=%27monospace%27%20font-size=%2712%27%3EOpen%20receive.html%3C/text%3E%3C/svg%3E" alt="Receiver QR Code" style="width: 200px; height: 200px; border-radius: 12px; border: 2px solid var(--accent-cyan);" />
+      </div>
+      <div style="margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent-cyan);" id="qrUrlText">
+        http://loading...
+      </div>
+      <div style="margin-top: 1.2rem;">
+        <button class="btn btn-primary" onclick="copyReceiverURL()">📋 Copy Link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

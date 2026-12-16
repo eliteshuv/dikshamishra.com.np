@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Enterprise Lubricants &amp; Auto Parts E-Commerce</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0}
+  header{background:#111827;border-bottom:1px solid #1f2937;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .brand{font-weight:700;font-size:1.05rem;color:#38bdf8} .badge{font-size:.75rem;background:#1e293b;padding:4px 10px;border-radius:999px;color:#94a3b8}
+  .wrap{max-width:1180px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .pill{padding:6px 12px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;cursor:pointer;font-size:.8rem}
+  .pill.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+  .prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .prod{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+  .cat{font-size:.7rem;text-transform:uppercase;color:#38bdf8;letter-spacing:.04em}
+  .price{font-size:1.1rem;font-weight:700;color:#34d399;margin:6px 0}
+  .desc{font-size:.8rem;color:#94a3b8;margin-bottom:10px}
+  input,select,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#090d16;color:#f8fafc;margin-bottom:8px;font-size:.85rem}
+  .btn{padding:7px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:.8rem}
+  .btn.sm{padding:5px 9px;font-size:.75rem} .btn.del{background:#dc2626} .btn.ok{background:#059669}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1f2937;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="brand">ApexAuto Enterprise E-Commerce</span> <span class="badge">REST CRUD API (Express/MongoDB Sandbox)</span></div>
+  <div id="apiHealth" class="badge" style="color:#34d399">GET /health -> 200 OK</div>
+</header>
+<div class="wrap">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">Product Catalog</h3>
+      <input id="searchBox" placeholder="Search SKU or name..." style="width:210px;margin:0"/>
+    </div>
+    <div class="filters" id="catFilters"></div>
+    <div class="prod-grid" id="prodGrid"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <h3 style="margin:0 0 10px">Order Cart (<span id="cartCount">0</span>)</h3>
+      <div id="cartList"><div style="color:#64748b;font-size:.85rem">No items in cart yet.</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <strong id="cartTotal">Total: $0.00</strong>
+        <button class="btn ok" id="checkoutBtn">Place Demo B2B Order</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 10px">Admin CRUD — Add New Product (<code>POST /api/products</code>)</h3>
+      <input id="pName" placeholder="Product Name (e.g., ApexSynth 0W-20 EV Hybrid)"/>
+      <select id="pCat"><option>Automotive Oils</option><option>Industrial Lubricants</option><option>EV Thermal Fluids</option><option>Brake &amp; Clutch</option></select>
+      <input id="pPrice" type="number" step="0.5" placeholder="Unit Price (USD)"/>
+      <textarea id="pDesc" rows="2" placeholder="Technical specification &amp; API/ACEA grade..."></textarea>
+      <button class="btn" id="addProdBtn">Create Product via API</button>
+    </div>
+  </div>
+</div>
+<script>
+const KEY = 'enterprise_ecom_products_v1';
+const SEED = [
+  { _id:'p1', name:'ApexSynth 5W-30 Full Synthetic', category:'Automotive Oils', price:28.50, description:'API SP / ILSAC GF-6A low-friction passenger car motor oil (4L).' },
+  { _id:'p2', name:'Take-Off 4T 20W-40 Moto Oil', category:'Automotive Oils', price:9.20, description:'JASO MA2 wet-clutch protection for high-RPM 4-stroke engines (1L).' },
+  { _id:'p3', name:'Avalon AW 68 Hydraulic Fluid', category:'Industrial Lubricants', price:48.00, description:'Anti-wear zinc-stabilized hydraulic oil for CNC & fleet lifts (20L).' },
+  { _id:'p4', name:'VoltCool Dielectric EV Fluid', category:'EV Thermal Fluids', price:36.00, description:'Low-conductivity thermal management coolant for traction packs (4L).' },
+  { _id:'p5', name:'Heavy-Duty DOT-4 Brake Fluid', category:'Brake & Clutch', price:11.50, description:'High boiling point 260°C synthetic brake & clutch fluid (1L).' },
+  { _id:'p6', name:'TurboFleet 15W-40 CI-4 Diesel', category:'Industrial Lubricants', price:54.00, description:'Extended-drain commercial diesel engine oil for heavy fleets (20L).' }
+];
+let products = JSON.parse(localStorage.getItem(KEY) || 'null') || SEED;
+let cart = [];
+let activeCat = 'All';
+
+function save() { localStorage.setItem(KEY, JSON.stringify(products)); }
+
+function render() {
+  const cats = ['All', ...new Set(products.map(p => p.category))];
+  document.getElementById('catFilters').innerHTML = cats.map(c =>
+    `<button class="pill ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const list = products.filter(p => (activeCat==='All'||p.category===activeCat) && (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)));
+  document.getElementById('prodGrid').innerHTML = list.map(p => `
+    <div class="prod">
+      <div>
+        <div class="cat">${p.category}</div>
+        <div style="font-weight:600;margin-top:4px">${p.name}</div>
+        <div class="price">$${Number(p.price).toFixed(2)}</div>
+        <div class="desc">${p.description}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" style="flex:1" onclick="addToCart('${p._id}')">+ Add to Cart</button>
+        <button class="btn sm del" onclick="delProd('${p._id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('cartCount').textContent = cart.reduce((a,b)=>a+b.qty,0);
+  const tot = cart.reduce((a,b)=>a+b.price*b.qty,0);
+  document.getElementById('cartTotal').textContent = `Total: $${tot.toFixed(2)}`;
+  document.getElementById('cartList').innerHTML = cart.length ? cart.map((c,i) => `
+    <div class="cart-item"><span>${c.name} × ${c.qty}</span><span>$${(c.price*c.qty).toFixed(2)} <button class="btn sm del" onclick="rmCart(${i})">×</button></span></div>
+  `).join('') : '<div style="color:#64748b;font-size:.85rem">No items in cart yet.</div>';
+}
+window.setCat = c => { activeCat = c; render(); };
+window.addToCart = id => {
+  const p = products.find(x => x._id === id); if (!p) return;
+  const ex = cart.find(x => x._id === id);
+  if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+  render();
+};
+window.rmCart = i => { cart.splice(i, 1); render(); };
+window.delProd = id => { products = products.filter(p => p._id !== id); save(); render(); };
+
+document.getElementById('addProdBtn').onclick = () => {
+  const name = document.getElementById('pName').value.trim();
+  const category = document.getElementById('pCat').value;
+  const price = parseFloat(document.getElementById('pPrice').value || '0');
+  const description = document.getElementById('pDesc').value.trim() || 'Industrial grade specification.';
+  if (!name || price <= 0) return alert('Enter a product name and positive price.');
+  products.unshift({ _id: 'p-' + Date.now(), name, category, price, description });
+  save();
+  document.getElementById('pName').value = ''; document.getElementById('pPrice').value = ''; document.getElementById('pDesc').value = '';
+  render();
+};
+document.getElementById('checkoutBtn').onclick = () => {
+  if (!cart.length) return alert('Add items to cart first.');
+  alert(`Demo B2B Order #ORD-${Math.floor(1000+Math.random()*9000)} confirmed for ${cart.reduce((a,b)=>a+b.qty,0)} units!`);
+  cart = []; render();
+};
+document.getElementById('searchBox').oninput = render;
+render();
+</script>
+</body>
+</html>

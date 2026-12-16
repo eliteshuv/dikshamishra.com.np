@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ApexLube Industrial — Corporate CMS Platform</title>
+<style>
+  :root{--accent:#e11d48;--bg:#090d16;--card:#111827;--text:#f1f5f9}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#0f172a;border-bottom:1px solid #1e293b;flex-wrap:wrap;gap:12px}
+  .logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:3px;background:var(--accent);display:inline-block}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-btn{padding:6px 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;font-size:.84rem}
+  .nav-btn.active{background:var(--accent);color:#fff}
+  .nav-btn.cms{border-color:#38bdf8;color:#38bdf8}
+  main{max-width:1120px;margin:0 auto;padding:24px 18px}
+  .hero{background:linear-gradient(135deg,#111827 0%,#1e1b4b 60%,#0f172a 100%);border:1px solid #1f2937;border-radius:16px;padding:36px 28px;margin-bottom:24px}
+  .hero h1{margin:0 0 10px;font-size:2rem} .hero p{color:#94a3b8;max-width:640px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:12px;padding:18px}
+  .tag{display:inline-block;font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(225,29,72,.15);color:#fda4af;font-weight:600;margin-bottom:8px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{padding:8px 14px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;cursor:pointer;font-weight:600;font-size:.84rem}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  input,select,textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff;margin:6px 0 12px}
+  .btn{padding:9px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="dot"></span><span id="brandTitle">ApexLube Industrial</span></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-btn active" data-page="home">Home</button>
+    <button class="nav-btn" data-page="products">Products</button>
+    <button class="nav-btn" data-page="heritage">Heritage &amp; Global</button>
+    <button class="nav-btn" data-page="contact">Contact</button>
+    <button class="nav-btn cms" data-page="admin">⚙ Live CMS Admin</button>
+  </div>
+</nav>
+<main id="view"></main>
+<script>
+const KEY = 'apexlube_cms_v1';
+const DEFAULT_DB = {
+  site_name: 'ApexLube Industrial',
+  tagline: 'Precision Automotive, EV Thermal & Heavy Industrial Lubrication Solutions',
+  theme_color: '#e11d48',
+  categories: {
+    automotive: { name: 'Automotive Oils', items: [
+      { name: 'ApexSyntron 5W-30', grade: 'API SP / ACEA C3', spec: 'Low-SAPS synthetic engine protection' },
+      { name: 'MotoPulse 4T 10W-40', grade: 'JASO MA2', spec: 'High-shear stability for 2-wheelers' },
+      { name: 'FleetMax 15W-40', grade: 'API CK-4', spec: 'Heavy commercial diesel fleets' }
+    ]},
+    industrial: { name: 'Industrial Lubricants', items: [
+      { name: 'HydroGuard AW 68', grade: 'ISO VG 68', spec: 'Anti-wear hydraulic power transmission' },
+      { name: 'GearShield EP 220', grade: 'DIN 51517-3', spec: 'Extreme-pressure enclosed industrial gears' }
+    ]},
+    specialities: { name: 'EV & Specialities', items: [
+      { name: 'Dielectric e-Coolant', grade: 'EV-Thermal', spec: 'Direct battery & inverter thermal stability' },
+      { name: 'Lithium Complex EP2', grade: 'NLGI 2', spec: 'High-temperature wheel bearing grease' }
+    ]},
+    oem: { name: 'OEM Genuine Co-Brands', items: [
+      { name: 'OEM Commercial 10W-30', grade: 'Factory Fill', spec: 'Co-engineered for regional fleet partners' },
+      { name: 'OEM Axle Gear 80W-90', grade: 'API GL-5', spec: 'Differential & hypoid drivetrain protection' }
+    ]}
+  }
+};
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || DEFAULT_DB;
+let page = 'home', prodCat = 'automotive';
+
+function applyTheme() {
+  document.documentElement.style.setProperty('--accent', db.theme_color);
+  document.getElementById('brandTitle').textContent = db.site_name;
+}
+function saveDB() { localStorage.setItem(KEY, JSON.stringify(db)); applyTheme(); }
+
+function render() {
+  applyTheme();
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  const v = document.getElementById('view');
+  if (page === 'home') {
+    v.innerHTML = `
+      <section class="hero">
+        <span class="tag">FastAPI + Jinja2 + Alpine.js CMS Architecture (Anonymized Demo)</span>
+        <h1>${db.site_name}</h1>
+        <p>${db.tagline}. Engineered across 4 product verticals with real-time theme &amp; catalog administration.</p>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn" onclick="go('products')">Explore Product Lines</button>
+          <button class="tab" onclick="go('admin')">Open Live CMS Editor</button>
+        </div>
+      </section>
+      <div class="grid">
+        <div class="card"><div class="tag">4 Verticals</div><h3 style="margin:4px 0">Automotive to EV Fluids</h3><p style="color:#94a3b8;font-size:.86rem">Dynamic category &amp; subcategory switching modeled after the Take2 corporate architecture.</p></div>
+        <div class="card"><div class="tag">Live CMS</div><h3 style="margin:4px 0">Zero-Deploy Edits</h3><p style="color:#94a3b8;font-size:.86rem">Change brand title, accent color, tagline, or add products in Admin and see instant updates.</p></div>
+        <div class="card"><div class="tag">Enterprise Ready</div><h3 style="margin:4px 0">Distributor Network</h3><p style="color:#94a3b8;font-size:.86rem">Built for regional automotive &amp; industrial lubricant distribution networks.</p></div>
+      </div>`;
+  } else if (page === 'products') {
+    const keys = Object.keys(db.categories);
+    const cur = db.categories[prodCat];
+    v.innerHTML = `
+      <h2 style="margin-top:0">Product Portfolio</h2>
+      <div class="tabs">${keys.map(k => `<button class="tab ${k===prodCat?'active':''}" onclick="setCat('${k}')">${db.categories[k].name}</button>`).join('')}</div>
+      <div class="grid">${cur.items.map(it => `
+        <div class="card"><span class="tag">${it.grade}</span><h3 style="margin:4px 0">${it.name}</h3><p style="color:#94a3b8;font-size:.86rem">${it.spec}</p></div>
+      `).join('')}</div>`;
+  } else if (page === 'heritage') {
+    v.innerHTML = `<div class="card"><span class="tag">Brand Heritage &amp; Global Footprint</span><h2>Decades of Tribology Engineering</h2><p style="color:#94a3b8;line-height:1.6">Demonstrates the multi-page corporate architecture (About, Heritage, Global Presence, Investor Corner) originally built in FastAPI + Jinja2 + HTMX. All regional contact &amp; corporate details have been cleanly anonymized for public showcase.</p></div>`;
+  } else if (page === 'contact') {
+    v.innerHTML = `<div class="card" style="max-width:620px"><span class="tag">Distributor Inquiry (Demo)</span><h2>Contact Enterprise Sales</h2>
+      <p style="color:#94a3b8;font-size:.88rem">Demo Regional Office • Industrial Corridor Zone A • sales@apexlube.example.com</p>
+      <input id="cName" placeholder="Your Name / Company"/><input id="cEmail" placeholder="Work Email"/><textarea id="cMsg" rows="3" placeholder="Tell us your fleet or distributor requirement..."></textarea>
+      <button class="btn" onclick="alert('Demo inquiry logged!')">Submit Inquiry</button></div>`;
+  } else if (page === 'admin') {
+    v.innerHTML = `<div class="grid">
+      <div class="card"><h3>Site Configuration</h3>
+        <label>Brand Name</label><input id="eName" value="${db.site_name}"/>
+        <label>Hero Tagline</label><input id="eTag" value="${db.tagline}"/>
+        <label>Primary Accent Color</label><input id="eCol" type="color" value="${db.theme_color}" style="height:42px"/>
+        <button class="btn" onclick="saveCfg()">Save Site Settings</button>
+      </div>
+      <div class="card"><h3>Add Catalog Product</h3>
+        <label>Category</label><select id="nCat">${Object.keys(db.categories).map(k=>`<option value="${k}">${db.categories[k].name}</option>`).join('')}</select>
+        <label>Product Name</label><input id="nName" placeholder="e.g. ApexGear 75W-90"/>
+        <label>Grade / Spec</label><input id="nGrade" placeholder="API GL-5 Synthetic"/>
+        <label>Description</label><input id="nSpec" placeholder="Full synthetic drivetrain oil"/>
+        <button class="btn" onclick="addProd()">Publish Product</button>
+      </div></div>`;
+  }
+}
+window.go = p => { page = p; render(); };
+window.setCat = c => { prodCat = c; render(); };
+window.saveCfg = () => { db.site_name = document.getElementById('eName').value; db.tagline = document.getElementById('eTag').value; db.theme_color = document.getElementById('eCol').value; saveDB(); alert('CMS settings updated live!'); render(); };
+window.addProd = () => {
+  const c = document.getElementById('nCat').value;
+  const n = document.getElementById('nName').value.trim(); if (!n) return;
+  db.categories[c].items.unshift({ name: n, grade: document.getElementById('nGrade').value || 'OEM Grade', spec: document.getElementById('nSpec').value || 'Added live via CMS.' });
+  saveDB(); alert('Product published to catalog!'); page = 'products'; prodCat = c; render();
+};
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { page = b.dataset.page; render(); });
+render();
+</script>
+</body>
+</html>
