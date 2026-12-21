@@ -14,7 +14,7 @@ import type {
   WeatherHazardsResponse,
   WindGridData,
 } from '../types/aviation';
-import { registerMapIcons } from '../utils/aircraftIcons';
+import { registerMapIcons,paintPlane } from '../utils/aircraftIcons';
 import {
   altitudeColor,
   buildNightTerminatorGeoJson,
@@ -242,6 +242,9 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
   },
   ref
 ) {
+  type Target={p:Aircraft;x:number;y:number};
+  const targetsRef=useRef<Target[]>([]);
+  const canvasRef=useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -351,7 +354,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
       });
     };
 
-    map.on('load', () => {
+    map.once('style.load', () => {
       registerMapIcons(map);
 
       // Empty GeoJSON sources
@@ -367,8 +370,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         'route-arc',
         'flight-trail',
         'measure',
-        'aircraft',
-        'selected-ring',
+
       ];
       for (const s of sources) {
         map.addSource(s, { type: 'geojson', data: emptyFC });
@@ -518,13 +520,13 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         },
       });
 
-      // 8. Great-Circle Route Arc
+      // 8. Estimated great-circle route
       map.addLayer({
         id: 'layer-route-arc',
         type: 'line',
         source: 'route-arc',
         paint: {
-          'line-color': ['case', ['==', ['get', 'part'], 'flown'], '#de5928', '#92533b'],
+          'line-color': ['case', ['==', ['get', 'part'], 'flown'], '#df5828', '#9d552f'],
           'line-width': ['case', ['==', ['get', 'part'], 'flown'], 3, 2.4],
           'line-dasharray': [4, 2],
           'line-opacity': 0.85,
@@ -550,7 +552,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         type: 'line',
         source: 'measure',
         paint: {
-          'line-color': '#facc15',
+          'line-color': '#ba5625',
           'line-width': 2.5,
           'line-dasharray': [3, 2],
         },
@@ -568,78 +570,6 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         },
       });
 
-      // 11. Selected Aircraft Target Reticle Ring
-      map.addLayer({
-        id: 'layer-selected-ring',
-        type: 'circle',
-        source: 'selected-ring',
-        paint: {
-          'circle-radius': 22,
-          'circle-color': 'rgba(255, 237, 219, 0.8)',
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#ed6d36',
-        },
-      });
-
-      // 12. Live Aircraft Silhouettes
-      map.addLayer({
-        id: 'layer-aircraft',
-        type: 'symbol',
-        source: 'aircraft',
-        layout: {
-          'icon-image': ['get', 'icon'],
-          'icon-size': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            2,
-            ['case', ['get', 'isSelected'], 1.1, 0.43],
-            5,
-            ['case', ['get', 'isSelected'], 1.24, 0.62],
-            9,
-            ['case', ['get', 'isSelected'], 1.5, 1.03],
-            13,
-            ['case', ['get', 'isSelected'], 1.7, 1.18],
-          ],
-          'icon-rotate': ['get', 'track'],
-          'icon-rotation-alignment': 'map',
-          'icon-allow-overlap': false,
-          'icon-padding': 1,
-          'symbol-sort-key': ['get', 'sortKey'],
-        },
-        paint: {
-          'icon-color': ['get', 'color'],
-          'icon-halo-color': ['get','halo'],
-          'icon-halo-width': ['case', ['get', 'isSelected'], 1.5, 1.05],
-          'icon-opacity': 0.98,
-        },
-      });
-
-      // 13. Multi-Label Aircraft Radar Tags
-      map.addLayer({
-        id: 'layer-aircraft-labels',
-        type: 'symbol',
-        source: 'aircraft',
-        minzoom: 5.5,
-        layout: {
-          visibility: 'none',
-          'text-field': ['get', 'label'],
-          'text-font': ['Noto Sans Bold'],
-          'text-size': 10,
-          'text-offset': [1.3, -0.3],
-          'text-anchor': 'left',
-          'text-justify': 'left',
-          'text-allow-overlap': false,
-          'text-optional': true,
-          'symbol-sort-key': ['get', 'sortKey'],
-        },
-        paint: {
-          'text-color': ['case', ['get', 'isEmergency'], '#ff4d6d', ['get', 'isSelected'], '#ed6d36', ['get','color']],
-          'text-halo-color': ['get','halo'],
-          'text-halo-width': 1.6,
-        },
-      });
-
       // Seed Day/Night immediately
       const dnSrc = map.getSource('day-night') as maplibregl.GeoJSONSource | undefined;
       dnSrc?.setData(buildNightTerminatorGeoJson());
@@ -651,42 +581,31 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     // Interactions
     map.on('moveend', emitViewport);
 
-    map.on('mousemove', (e) => {
-      const w = sampleWindAt(windGridRef.current, e.lngLat.lat, e.lngLat.lng);
-      onCursorMove({
-        lat: e.lngLat.lat,
-        lon: e.lngLat.lng,
-        windKt: w ? Math.round(w.spd) : undefined,
-        windDir: w ? Math.round(w.dir) : undefined,
-      });
-    });
-
-    map.on('mouseleave', () => onCursorMove(null));
-
-    // Aircraft Hover Tooltip
-    map.on('mouseenter', 'layer-aircraft', (e) => {
-      map.getCanvas().style.cursor = 'pointer';
-      const f = e.features?.[0];
-      if (!f || f.geometry.type !== 'Point') return;
-      const p = f.properties || {};
-      const coords = f.geometry.coordinates as [number, number];
+    function target(point:maplibregl.Point){
+      let dist=18,hit:Aircraft|undefined;
+      for(const t of targetsRef.current){
+        const d=Math.hypot(point.x-t.x,point.y-t.y);
+        if(d<dist){hit=t.p;dist=d}
+      }
+      return hit;
+    }
+    map.on('mousemove',e=>{
+      const p=target(e.point);
+      map.getCanvas().style.cursor=measureActiveRef.current?'crosshair':p?'pointer':'';
+      if(!p||measureActiveRef.current||p.hex===selectedHexRef.current){hoverPopup.remove();return}
       const el=document.createElement('div');
       el.className='tip';
       const title=document.createElement('strong');
       title.textContent=p.callsign||p.reg||p.hex.toUpperCase();
       const line=document.createElement('span');
-      line.textContent=[p.typeCode,p.altLabel,p.gs?p.gs+' kt':''].filter(Boolean).join('  ·  ');
+      line.textContent=[p.typeCode,formatAltitude(p.altBaro,p.onGround),p.gs?p.gs+' kt':''].filter(Boolean).join('  ·  ');
       el.append(title,line);
-      if(!p.isSelected)hoverPopup.setLngLat(coords).setDOMContent(el).addTo(map);
+      hoverPopup.setLngLat(e.lngLat).setDOMContent(el).addTo(map);
     });
-
-    map.on('mouseleave', 'layer-aircraft', () => {
-      map.getCanvas().style.cursor = measureActiveRef.current ? 'crosshair' : '';
-      hoverPopup.remove();
-    });
-
+    map.on('mouseleave',()=>hoverPopup.remove());
     // Click Handlers
     map.on('click', (e) => {
+      if(cockpitRef.current!=='off')return;
       if (measureActiveRef.current) {
         const pt: [number, number] = [e.lngLat.lng, e.lngLat.lat];
         const pts = [...measurePtsRef.current, pt];
@@ -730,18 +649,9 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
       }
 
       hoverPopup.remove();
-      if(!map.getLayer("layer-aircraft"))return;
-      // Priority 1: Aircraft
-      const acFeats = map.queryRenderedFeatures(e.point, { layers: ['layer-aircraft'] });
-      if (acFeats.length > 0) {
-        const hex = acFeats[0].properties?.hex;
-        const found = aircraftRef.current.find((a) => a.hex === hex);
-        if (found) {
-          onSelectAircraft(found);
-          return;
-        }
-      }
-
+      const hit=target(e.point);
+      if(hit){onSelectAircraft(hit);return}
+      if(!map.getLayer('layer-airports'))return;
       // Priority 2: Airports
       const apFeats = map.queryRenderedFeatures(e.point, { layers: ['layer-airports'] });
       if (apFeats.length > 0) {
@@ -848,7 +758,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     toggle('layer-metars', layers.metars);
     toggle('layer-airports', layers.airports);
     toggle('layer-navaids', layers.navaids);
-    toggle('layer-aircraft-labels', layers.labels);
+
   }, [layers, mapReady, cockpitMode]);
 
   // Dynamic RainViewer animated radar tile layer
@@ -1029,91 +939,82 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     arcSrc?.setData({ type: 'FeatureCollection', features: arcFeatures });
   }, [selectedHex, selectedDetail, aircraft, mapReady]);
 
-  // Smooth Dead-Reckoning Animation Loop + 3D Cockpit / Chase / Follow Camera Engine
-  useEffect(() => {
-    if (!mapReady) return;
-    let rafId = 0;
-    let lastGeoUpdate = 0;
-    let orbitAngle = 0;
-
-    const tick = (now: number) => {
-      const map = mapRef.current;
-      if (map) {
-        const epoch=Date.now();
-        const selHex = selectedHexRef.current;
-        const curLayers = layersRef.current;
-        const list = aircraftRef.current;
-
-        // Smooth 14fps GeoJSON dead-reckoning update for buttery gliding planes with low CPU
-        if (now - lastGeoUpdate >= (cockpitRef.current!=='off' ? 50 : map.getZoom()>9 ? 100 : 350)) {
-          lastGeoUpdate = now;
-          const features: GeoJSON.Feature[] = [];
-          let selCoords: [number, number] | null = null;
-          let selPlane: Aircraft | null = null;
-
-          const bounds=map.getBounds();
-          for (let i = 0; i < list.length; i++) {
-            const p = list[i];
-            const dtSec=isDvrRef.current?0:Math.min(20,Math.max(0,(epoch-p.ts)/1000));
-            const dark=['dark_radar','satellite'].includes(curLayers.mapStyle);
-            if(p.hex!==selHex && !bounds.contains([p.lon,p.lat])) continue;
-            const coords = p.onGround
-              ? ([p.lon, p.lat] as [number, number])
-              : extrapolatePosition(p.lat, p.lon, p.track, p.gs, dtSec);
-            const isSel = p.hex === selHex;
-            if (isSel) {
-              selCoords = coords;
-              selPlane = p;
-            }
-            const col=p.isEmergency?'#d72a36':curLayers.byHeight?altitudeColor(p.altBaro,p.onGround,p.isEmergency,p.isMilitary,curLayers.highlightMilitary):p.isMilitary&&curLayers.highlightMilitary?'#ad693a':dark?'#ffe1a6':p.onGround?'#647777':'#173d43';
-            features.push({
-              type: 'Feature',
-              properties: {
-                hex: p.hex,
-                callsign: p.callsign,
-                reg: p.reg,
-                typeCode: p.typeCode,
-                airlineName: p.airlineName,
-                originCountry: p.originCountry,
-                altLabel: formatAltitude(p.altBaro, p.onGround),
-                gs: p.gs,
-                track: p.track,
-                squawk: p.squawk,
-                isEmergency: p.isEmergency,
-                isMilitary: p.isMilitary,
-                isLadd: p.isLadd,
-                isSelected: isSel,
-                icon: `ac-${p.category}`,
-                color: isSel ? '#eb5d25' : col, halo:dark&&!isSel?'#203336':'#fffef8',
-                sortKey: isSel ? -99999 : p.isEmergency ? -90000 : -(p.altBaro ?? 0),
-                label: curLayers.labels && !isSel ? buildLabelText(p, curLayers.labelFields) : '',
-              },
-              geometry: { type: 'Point', coordinates: coords },
-            });
-          }
-
-          (map.getSource('aircraft') as maplibregl.GeoJSONSource | undefined)?.setData({
-            type: 'FeatureCollection',
-            features,
-          });
-
-          (map.getSource('selected-ring') as maplibregl.GeoJSONSource | undefined)?.setData({
-            type: 'FeatureCollection',
-            features: selCoords
-              ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: selCoords } }]
-              : [],
-          });
-
-          if(!selPlane)markerRef.current?.remove();
-          // Camera Follow / 3D Cockpit / Chase / Orbit
-          if (selCoords && selPlane) {
-            const marker=markerRef.current!;
-            const tag=marker.getElement();
-            tag.textContent=selPlane.callsign||selPlane.reg||selPlane.hex.toUpperCase();
-            marker.setLngLat(selCoords);
-            if(!tag.isConnected)marker.addTo(map);
-            const cm = cockpitRef.current;
-            tag.hidden=cm!=='off';
+  // Render moving symbols independently of the map's vector tile workers.
+  useEffect(()=>{
+    const map=mapRef.current,canvas=canvasRef.current;
+    if(!mapReady||!map||!canvas)return;
+    const ctx=canvas.getContext('2d')!;
+    let rafId=0,last=0,orbitAngle=0;
+    const draw=(now:number,cameraTick=false)=>{
+      if(document.hidden)return;
+      last=now;
+      const scale=Math.min(window.devicePixelRatio||1,2);
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+        canvas.width=Math.round(w*scale);
+        canvas.height=Math.round(h*scale);
+      }
+      ctx.setTransform(scale,0,0,scale,0,0);
+      ctx.clearRect(0,0,w,h);
+      const epoch=Date.now(),selHex=selectedHexRef.current,curLayers=layersRef.current;
+      const dark=['dark_radar','satellite'].includes(curLayers.mapStyle);
+      const zoom=map.getZoom(),center=map.getCenter().lng,bearing=map.getBearing();
+      const cm=cockpitRef.current;
+      const targets:Target[]=[];
+      const occupied=new Set<string>();
+      const cell=curLayers.labels?100:zoom<6?24:zoom<9?38:24;
+      let selCoords:[number,number]|null=null,selPlane:Aircraft|null=null;
+      const drawPlane=(item:Target)=>{
+        const {p,x,y}=item;
+        const selected=p.hex===selHex;
+        const color=selected?'#ea5e24':p.isEmergency?'#cf293f':curLayers.byHeight?altitudeColor(p.altBaro,p.onGround,p.isEmergency,p.isMilitary,curLayers.highlightMilitary):p.isMilitary&&curLayers.highlightMilitary?'#ad693a':dark?'#ffe2ad':p.onGround?'#647777':'#153d43';
+        const edge=dark&&!selected?'#192f32':'#fffef9';
+        ctx.save();ctx.translate(x,y);
+        if(selected){
+          ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fillStyle='#fff4e7e6';ctx.fill();ctx.strokeStyle='#eb6a31';ctx.lineWidth=1.6;ctx.stroke();
+        }
+        const size=selected?39:Math.max(15,Math.min(34,zoom*3.5));
+        ctx.rotate((p.track-bearing)*Math.PI/180);
+        ctx.scale(size/64,size/64);
+        paintPlane(ctx,p.category,color,edge,selected?3:5);
+        ctx.restore();
+        if(curLayers.labels&&!selected&&zoom>=5.5){
+          const lines=buildLabelText(p,curLayers.labelFields).split('\n');
+          ctx.font='600 10px Inter, sans-serif';
+          ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.fillStyle=color;
+          lines.forEach((line,i)=>{ctx.strokeText(line,x+13,y+i*12);ctx.fillText(line,x+13,y+i*12)});
+        }
+      }
+      const list=aircraftRef.current;
+      const bounds=map.getBounds();
+      for(const p of list){
+        const selected=p.hex===selHex;
+        if(!selected && (p.lat<bounds.getSouth()||p.lat>bounds.getNorth()))continue;
+        const elapsed=isDvrRef.current?0:Math.min(20,Math.max(0,(epoch-p.ts)/1000));
+        const coords:[number,number]=p.onGround?[p.lon,p.lat]:extrapolatePosition(p.lat,p.lon,p.track,p.gs,elapsed);
+        if(!curLayers.globe3D)coords[0]+=360*Math.round((center-coords[0])/360);
+        if(selected){selPlane=p;selCoords=coords}
+        if(cm==='cockpit'||(curLayers.globe3D&&haversineNm(p.lat,p.lon,map.getCenter().lat,center)>5400))continue;
+        const {x,y}=map.project(coords);
+        if(!Number.isFinite(x+y)||x< -18||y< -18||x>w+18||y>h+18)continue;
+        const key=Math.floor(x/cell)+'/'+Math.floor(y/cell);
+        if(!selected&&!p.isEmergency&&occupied.has(key))continue;
+        occupied.add(key);
+        const target={p,x,y};
+        if(selected)targets.unshift(target);else targets.push(target);
+      }
+      for(let i=targets.length-1;i>=0;i--)drawPlane(targets[i]);
+      targetsRef.current=targets;
+      const marker=markerRef.current!;
+      if(!selPlane||!selCoords){marker.remove();return}
+      const tag=marker.getElement();
+      const text=selPlane.callsign||selPlane.reg||selPlane.hex.toUpperCase();
+      if(tag.textContent!==text)tag.textContent=text;
+      marker.setLngLat(selCoords);
+      if(!tag.isConnected)marker.addTo(map);
+      tag.hidden=cm!=='off';
+      if(cm!=='off'||followRef.current){
+        if(!cameraTick)return;
             if (cm !== 'off') {
               const altFt = Math.max(800, selPlane.altBaro ?? 10000);
               const altZoom = Math.max(9.2, Math.min(14.5, 15.2 - Math.log2(altFt / 450)));
@@ -1145,19 +1046,21 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
             } else if (followRef.current) {
               if(!map.isMoving()) map.easeTo({ center: selCoords, duration: 180 });
             }
-          }
-        }
       }
-      rafId = requestAnimationFrame(tick);
     };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [mapReady]);
-
+    const moved=()=>draw(performance.now());
+    const tick=(now:number)=>{
+      if(now-last>(cockpitRef.current!=='off'?45:map.getZoom()>9?75:180))draw(now,true);
+      rafId=requestAnimationFrame(tick);
+    };
+    map.on('move',moved);
+    rafId=requestAnimationFrame(tick);
+    return ()=>{map.off('move',moved);cancelAnimationFrame(rafId)}
+  },[mapReady]);
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
+      <canvas ref={canvasRef} className="aircraftCanvas absolute inset-0 h-full w-full pointer-events-none" aria-label="Aircraft positions"/>
       <WindCanvasOverlay map={mapRef.current} windGrid={windGrid} visible={layers.windFlow} />
 
       {/* Measure Tool Readout Pill */}
@@ -1181,3 +1084,4 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     </div>
   );
 });
+

@@ -167,7 +167,7 @@ export function AirportDrawer({
   const { airport, runways, metar, taf, traffic, sounding, faaAlerts } = detail;
   const numericWindDir = typeof metar?.wdir === 'number' ? metar.wdir : sounding?.surface?.windDir ?? null;
   const numericWindSpd = typeof metar?.wspd === 'number' ? metar.wspd : sounding?.surface?.windKt ?? null;
-  const fltCat = metar?.fltCat || 'VFR';
+  const fltCat = metar?.fltCat || 'Unknown';
 
   return (
     <aside className="glass-panel absolute top-20 bottom-16 left-3 z-20 flex w-[385px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl">
@@ -329,7 +329,7 @@ export function AirportDrawer({
                 ) : (
                   <PlaneTakeoff className="h-3.5 w-3.5 text-sky-400" />
                 )}
-                Live Radar {tab === 'arrivals' ? 'Approaching & Final' : 'Departures & Ground'} (85 NM)
+                Estimated {tab === 'arrivals' ? 'Approaching & Final' : 'Departures & Ground'} (55 NM)
               </span>
             </div>
 

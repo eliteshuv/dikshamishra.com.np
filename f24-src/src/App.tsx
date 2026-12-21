@@ -1,5 +1,6 @@
 import {query,initial} from './utils/atlas';
 import {haversineNm} from './utils/geo';
+import {nearbyTraffic} from '../server/catalog.mjs';
 import {trace,routeFor,lookup} from './utils/api';
 import type {Panel,View} from './components/TopCommandBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -621,7 +622,7 @@ export default function App() {
       {/* Left Airport Command Center Drawer */}
       {selectedAirportCode && !selectedPlane && cockpitMode === 'off' && (
         <AirportDrawer key={selectedAirportCode}
-          detail={airportDetail}
+          detail={airportDetail?{...airportDetail,traffic:nearbyTraffic(airportDetail.airport,activeSourceAircraft,55)}:null}
           loading={loadingAirport}
           onClose={() => setSelectedAirportCode(null)}
           onSelectFlightHex={(hex, lat, lon) => {

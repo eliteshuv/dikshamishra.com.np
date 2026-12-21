@@ -10,15 +10,14 @@ function makeCanvas(size = 64): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [canvas, ctx];
 }
 
-function drawSilhouette(cat: AircraftCategory): ImageData {
-  const size = 64;
-  const [, ctx] = makeCanvas(size);
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#ffffff';
+export function paintPlane(ctx:CanvasRenderingContext2D,cat: AircraftCategory,color:string,edge:string,width:number) {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth=width;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.save();
-  ctx.translate(32, 32);
+
 
   switch (cat) {
     case 'heavy': {
@@ -44,7 +43,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-3.5, -10);
       ctx.quadraticCurveTo(-3.5, -22, 0, -27);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       // 4 engine pods
       for (const ex of [-18, -10, 10, 18]) {
         const ey = Math.abs(ex) > 14 ? 0 : -5;
@@ -76,7 +75,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-3, -8);
       ctx.quadraticCurveTo(-3, -20, 0, -26);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       for (const ex of [-11, 11]) ctx.fillRect(ex - 1.8, -6, 3.6, 8);
       break;
     }
@@ -104,7 +103,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-2.5, -6);
       ctx.quadraticCurveTo(-2.5, -18, 0, -24);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       break;
     }
 
@@ -129,7 +128,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-2.2, -5);
       ctx.quadraticCurveTo(-2.2, -17, 0, -22);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       for (const ex of [-8, 8]) ctx.fillRect(ex - 1.4, -8, 2.8, 8);
       break;
     }
@@ -156,7 +155,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-2, -3);
       ctx.lineTo(-2, -12);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       break;
     }
 
@@ -182,7 +181,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-2, -6);
       ctx.lineTo(-2, -14);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       // Prop blur bar
       ctx.fillRect(-5, -20.5, 10, 1.8);
       break;
@@ -192,7 +191,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       // Rotorcraft
       ctx.beginPath();
       ctx.ellipse(0, -4, 5.5, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       // Tail boom + horizontal stabilizer
       ctx.fillRect(-1.5, 4, 3, 19);
       ctx.fillRect(-6, 19, 12, 2.5);
@@ -227,7 +226,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-19, 7);
       ctx.lineTo(-3, -12);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       break;
     }
 
@@ -252,7 +251,7 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-4, -8);
       ctx.quadraticCurveTo(-4, -20, 0, -25);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       for (const ex of [-16, -9, 9, 16]) ctx.fillRect(ex - 1.5, -7, 3, 7);
       break;
     }
@@ -277,25 +276,12 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
       ctx.lineTo(-27, -2);
       ctx.lineTo(-1.8, -5);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();ctx.fill();
       break;
     }
   }
 
   ctx.restore();
-  // Encode signed edge distances so the MapLibre symbol halo remains sharp.
-  const image=ctx.getImageData(0,0,size,size);
-  const raw=image.data.slice();
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const index=(y*size+x)*4+3;
-    const inside=raw[index]>=128;
-    let edge=64;
-    for(let j=Math.max(0,y-8);j<=Math.min(size-1,y+8);j++)for(let i=Math.max(0,x-8);i<=Math.min(size-1,x+8);i++){
-      if((raw[(j*size+i)*4+3]>=128)!==inside)edge=Math.min(edge,(x-i)**2+(y-j)**2);
-    }
-    image.data[index]=191+(inside?1:-1)*(Math.sqrt(edge)-0.5)*32;
-  }
-  return image;
 }
 
 function drawAirportPin(isMajor: boolean): ImageData {
@@ -345,25 +331,6 @@ function drawVorIcon(): ImageData {
 }
 
 export function registerMapIcons(map: maplibregl.Map) {
-  const categories: AircraftCategory[] = [
-    'heavy',
-    'widebody',
-    'narrowbody',
-    'regional',
-    'bizjet',
-    'light',
-    'heli',
-    'mil_fighter',
-    'mil_heavy',
-    'drone',
-  ];
-
-  for (const cat of categories) {
-    const name = `ac-${cat}`;
-    if (!map.hasImage(name)) {
-      map.addImage(name, drawSilhouette(cat), { sdf: true, pixelRatio: 2 });
-    }
-  }
   if (!map.hasImage('airport-major')) {
     map.addImage('airport-major', drawAirportPin(true), { pixelRatio: 2 });
   }

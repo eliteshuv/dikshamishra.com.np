@@ -1,3 +1,4 @@
+import {FlightArt} from './FlightArt';
 import {useState} from 'react';
 import {Mountain,MoveVertical,PlaneTakeoff,ChevronDown,Share2,Check,Box} from 'lucide-react';
 import {
@@ -164,7 +165,7 @@ export function FlightDrawer({
       {p.isEmergency&&<div className="notice">Emergency signal · {p.emergency}</div>}
       {stale&&<div className="notice">Last known position · {new Date(p.ts).toISOString().slice(11,19)} UTC</div>}
       <div className="airframe">
-        {photo?.url&&!failed?<a href={photo.link} target="_blank" rel="noreferrer"><img src={photo.url} alt={model+' '+p.reg} onError={()=>fail(true)}/><span>© {photo.photographer} · Planespotters.net</span></a>:<div className={'placeholder '+(loading?'loading':'')}><Plane size={42}/><span>{loading?'Loading aircraft…':model}</span></div>}
+        {photo?.url&&!failed?<a href={photo.link} target="_blank" rel="noreferrer"><img src={photo.url} alt={model+' '+p.reg} onError={()=>fail(true)}/><span>© {photo.photographer} · Planespotters.net</span></a>:<FlightArt plane={p}/>}
       </div>
       <div className="model"><span>{model}</span><b>{p.reg||a?.registration||p.hex.toUpperCase()}</b></div>
       <div className="journey">

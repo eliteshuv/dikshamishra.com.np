@@ -133,3 +133,11 @@ aside.glass-panel.left-3{left:var(--gap);right:auto}
 .ruler{width:70%}.ruler>div{flex-wrap:wrap}
 .cockpit .mt-14{margin-top:2px;flex-wrap:wrap;gap:5px}
 }
+
+.flightArt{height:100%;position:relative;background:#326461;color:white;overflow:hidden}
+.flightArt svg,.flightArt canvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto}
+.flightArt span,.flightArt b{position:absolute;bottom:10px;left:14px;font-size:11px;font-variant-numeric:tabular-nums;color:#e5f4ee}
+.flightArt b{right:14px;left:auto}
+.maplibregl-marker,.maplibregl-popup{z-index:1}
+.flight,.rail{z-index:3}
+@media(max-width:720px){.flightArt canvas,.flightArt svg{width:300px}.flightArt svg{width:100%;height:100%}}

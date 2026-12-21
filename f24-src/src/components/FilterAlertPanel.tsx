@@ -161,7 +161,7 @@ export function FilterAlertPanel({
             <section>
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
-                  <Sparkles className="h-3 w-3" /> Quick Intelligence Presets
+                  <Sparkles className="h-3 w-3" /> Quick filters
                 </span>
                 <button
                   onClick={() => onChangeFilters({ ...DEFAULT_FILTERS, categories: { ...DEFAULT_FILTERS.categories } })}
@@ -172,7 +172,7 @@ export function FilterAlertPanel({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  ['all', 'All Skies'],
+                  ['all', 'All aircraft'],
                   ['military', 'Military Only'],
 
                   ['heavies', 'Heavy & Widebody'],
