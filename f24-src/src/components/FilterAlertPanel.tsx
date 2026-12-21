@@ -56,6 +56,7 @@ const CAT_LABELS: Array<{ id: AircraftCategory; label: string }> = [
 ];
 
 interface FilterAlertPanelProps {
+  openAlerts?:boolean;
   filters: FilterState;
   allAircraft: Aircraft[];
   filteredCount: number;
@@ -69,7 +70,7 @@ interface FilterAlertPanelProps {
   onClose: () => void;
 }
 
-export function FilterAlertPanel({
+export function FilterAlertPanel({openAlerts,
   filters,
   allAircraft,
   filteredCount,
@@ -82,7 +83,7 @@ export function FilterAlertPanel({
   onSelectAircraft,
   onClose,
 }: FilterAlertPanelProps) {
-  const [tab, setTab] = useState<'filters' | 'watchlist'>('filters');
+  const [tab, setTab] = useState<'filters' | 'watchlist'>(openAlerts?'watchlist':'filters');
   const [newKind, setNewKind] = useState<CustomAlertRule['kind']>('type');
   const [newValue, setNewValue] = useState('');
 
@@ -157,7 +158,7 @@ export function FilterAlertPanel({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
         {tab === 'filters' ? (
           <>
-            {/* Quick Tactical Presets */}
+            {/* Presets */}
             <section>
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
@@ -191,7 +192,7 @@ export function FilterAlertPanel({
               </div>
             </section>
 
-            {/* Uncensored Tactical Flags */}
+            {/* Flight status */}
             <section className="grid grid-cols-2 gap-1.5">
               {(
                 [
@@ -351,14 +352,14 @@ export function FilterAlertPanel({
           </>
         ) : (
           <>
-            {/* Pinned Fleet Watchlist */}
+            {/* Saved aircraft in range */}
             <section className="space-y-2">
               <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
                 <Bookmark className="h-3.5 w-3.5" /> Pinned Fleet Watchlist ({watchlistPlanes.length})
               </div>
               {watchlistPlanes.length === 0 ? (
                 <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-center text-xs text-slate-400">
-                  Click any aircraft on the map and press <strong>Watchlist</strong> to track multiple flights live here.
+                  Bookmark an aircraft on the map to see it here when it is in range.
                 </div>
               ) : (
                 watchlistPlanes.map((p) => (
@@ -396,7 +397,7 @@ export function FilterAlertPanel({
             {/* Custom Alert Rule Engine */}
             <section className="space-y-2 border-t border-slate-800 pt-3">
               <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-sky-300 uppercase">
-                <Bell className="h-3.5 w-3.5" /> Custom Airspace Alert Rules
+                <Bell className="h-3.5 w-3.5" /> Alerts for this area
               </div>
 
               <div className="flex gap-1.5">

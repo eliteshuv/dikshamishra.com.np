@@ -1,6 +1,12 @@
-# Shuvam Singh — Live Interactive Lab & 33-Project Demo Hub
+# Aether flight radar
 
-Live URL: **https://dikshamishra.com.np/**
+[Live radar](https://dikshamishra.com.np/) · [Source and setup](./f24-src/README.md) · [Project lab](https://dikshamishra.com.np/lab/)
+
+Regional flight tracking with aircraft cards, airport search, terrain, weather and session playback. The radar runs on GitHub Pages with a Cloudflare Worker for public aviation feeds.
+
+## Shuvam Singh — Live Interactive Lab & 33-Project Demo Hub
+
+Live URL: **https://dikshamishra.com.np/lab/**
 
 A 100% static, browser-executable interactive project hub showcasing all 33 AI research, aerospace, enterprise analytics, and full-stack engineering projects from \ALL_projects\:
 

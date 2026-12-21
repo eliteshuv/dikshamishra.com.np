@@ -44,17 +44,17 @@ function RunwayWindRose({
     return ends;
   });
   evaluated.sort((a, b) => b.hw - a.hw || b.lengthFt - a.lengthFt);
-  const optimal = evaluated[0] || null;
+  const optimal = windDir!==null&&windSpd&&evaluated[0]?.hw>0?evaluated[0]:null;
 
   return (
     <div className="rounded-xl border border-slate-800/90 bg-slate-950/65 p-3">
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-sky-300 uppercase">
           <Compass className="h-3.5 w-3.5" /> Runway Layout &amp; Wind Components
         </span>
         {optimal && windSpd !== null && (
           <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-emerald-300">
-            BEST RWY {optimal.ident}
+            HEADWIND · {optimal.ident}
           </span>
         )}
       </div>
@@ -156,7 +156,7 @@ export function AirportDrawer({
       <aside className="glass-panel absolute top-20 bottom-16 left-3 z-20 flex w-[380px] max-w-[calc(100vw-24px)] items-center justify-center rounded-2xl">
         <div className="flex flex-col items-center gap-2 text-xs text-slate-300">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-          <span>Loading live METAR, TAF, runways &amp; traffic...</span>
+          <span>Loading airport data…</span><button onClick={onClose}>Cancel</button>
         </div>
       </aside>
     );
@@ -250,13 +250,14 @@ export function AirportDrawer({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
         {tab === 'weather' && (
           <>
+            <p className="airportNote">Wind estimates are for illustration only. Check official sources for flight planning.</p>
             <RunwayWindRose runways={runways} windDir={numericWindDir} windSpd={numericWindSpd} />
 
             {/* Decoded METAR */}
             <div className="rounded-xl border border-slate-800/90 bg-slate-900/55 p-3 space-y-2.5">
               <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-slate-300 uppercase">
                 <span className="flex items-center gap-1.5">
-                  <Cloud className="h-3.5 w-3.5 text-sky-400" /> Live Surface Weather (METAR)
+                  <Cloud className="h-3.5 w-3.5 text-sky-400" /> {metar?'Surface observation (METAR)':sounding?'Model forecast (Open-Meteo)':'Surface weather'}
                 </span>
                 {metar?.reportTime && (
                   <span className="font-mono-tech text-slate-400">{metar.reportTime.slice(11, 16)}Z</span>
@@ -271,7 +272,7 @@ export function AirportDrawer({
                       value={
                         metar.wspd !== undefined
                           ? `${metar.wdir ?? 'VRB'}°/${metar.wspd}${metar.wgst ? `G${metar.wgst}` : ''}kt`
-                          : 'CALM'
+                          : '—'
                       }
                       accent="text-cyan-300"
                     />
@@ -282,11 +283,11 @@ export function AirportDrawer({
                     />
                     <WxCell label="VISIBILITY" value={metar.visib !== undefined ? `${metar.visib} SM` : '—'} />
                     <WxCell label="QNH ALTIM" value={metar.altim ? `${Math.round(metar.altim)} hPa` : '—'} />
-                    <WxCell label="SKY COVER" value={metar.cover || 'CLR'} />
+                    <WxCell label="SKY COVER" value={metar.cover || '—'} />
                     <WxCell
-                      label="CEILING"
+                      label="FIRST LAYER"
                       value={
-                        metar.clouds?.[0]?.base ? `${metar.clouds[0].cover} ${metar.clouds[0].base}ft` : 'UNL'
+                        metar.clouds?.[0]?.base ? `${metar.clouds[0].cover} ${metar.clouds[0].base}ft` : '—'
                       }
                     />
                   </div>
@@ -335,7 +336,7 @@ export function AirportDrawer({
 
             {(tab === 'arrivals' ? traffic.arrivals : traffic.departures).length === 0 ? (
               <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 text-center text-xs text-slate-400">
-                No active ADS-B {tab} detected within 85 NM right now.
+                No active ADS-B {tab} detected within 55 NM right now.
               </div>
             ) : (
               (tab === 'arrivals' ? traffic.arrivals : traffic.departures).map((f) => (

@@ -18,6 +18,7 @@ import {
 import type { LayerState, MapStyleId } from '../types/aviation';
 
 interface LayersPanelProps {
+  flat: boolean;
   layers: LayerState;
   onChange: (updater: (prev: LayerState) => LayerState) => void;
   onClose: () => void;
@@ -40,7 +41,41 @@ const WIND_LEVELS: Array<{ id: LayerState['windLevel']; label: string; sub: stri
   { id: '10m', label: 'SFC', sub: 'Surface 10m' },
 ];
 
-export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
+export function LayersPanel({ flat, layers, onChange, onClose }: LayersPanelProps) {
+  if (flat)
+    return (
+      <aside className="glass-panel absolute z-20">
+        <div className="p-4">
+          <button className="float-right" onClick={onClose}>
+            <X />
+          </button>
+          <b>2D map</b>
+          <p className="my-4">
+            This browser is using the lightweight map. Enable WebGL for 3D terrain and additional weather
+            layers.
+          </p>
+          {MAP_STYLES.filter((s) => ['satellite', 'dark_radar', 'terrain'].includes(s.id)).map((s) => (
+            <button
+              key={s.id}
+              className="rowItem"
+              onClick={() => onChange((v) => ({ ...v, mapStyle: s.id }))}
+            >
+              {s.label}
+            </button>
+          ))}
+          {(['airports', 'labels'] as const).map((k) => (
+            <label key={k} className="rowItem">
+              <input
+                type="checkbox"
+                checked={layers[k]}
+                onChange={() => onChange((v) => ({ ...v, [k]: !v[k] }))}
+              />
+              {k === 'airports' ? 'Airports' : 'Flight labels'}
+            </label>
+          ))}
+        </div>
+      </aside>
+    );
   const toggle = (key: keyof LayerState) => {
     onChange((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -50,11 +85,12 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
       <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-3">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-cyan-400" />
-          <h3 className="text-xs font-extrabold tracking-wider text-white uppercase">
-            Map layers
-          </h3>
+          <h3 className="text-xs font-extrabold tracking-wider text-white uppercase">Map layers</h3>
         </div>
-        <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+        <button
+          onClick={onClose}
+          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+        >
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -63,7 +99,7 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
         {/* Base Map & Official FAA Aeronautical Charts */}
         <section>
           <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-            <MapIcon className="h-3.5 w-3.5 text-sky-400" /> Base Map &amp; Aeronautical Charts
+            <MapIcon className="h-3.5 w-3.5 text-sky-400" /> Base map &amp; US charts
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {MAP_STYLES.map((s) => (
@@ -95,15 +131,15 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
           <div className="grid grid-cols-2 gap-1.5">
             <ToggleCard
               icon={Globe}
-              label="3D Orbital Globe"
-              sub="Spherical Earth"
+              label="Globe"
+              sub="Zoom out to see Earth"
               active={layers.globe3D}
               onClick={() => toggle('globe3D')}
             />
             <ToggleCard
               icon={Mountain}
-              label="3D Terrain DEM"
-              sub="Elevation Mesh"
+              label="3D terrain"
+              sub="Elevation relief"
               active={layers.terrain3D}
               onClick={() => toggle('terrain3D')}
             />
@@ -115,9 +151,6 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
           <div className="mb-2 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-cyan-300 uppercase">
               <CloudRain className="h-3.5 w-3.5" /> Live Weather &amp; Satellite
-            </span>
-            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
-              GOLD UNLOCKED
             </span>
           </div>
 
@@ -164,7 +197,9 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
                 <div className="flex items-center gap-2.5">
                   <Wind className={`h-4 w-4 ${layers.windFlow ? 'text-cyan-400' : 'text-slate-400'}`} />
                   <div>
-                    <div className="text-xs font-semibold text-white">Live Animated Wind &amp; Jet Stream</div>
+                    <div className="text-xs font-semibold text-white">
+                      Live Animated Wind &amp; Jet Stream
+                    </div>
                     <div className="text-[10px] text-slate-400">Open-Meteo multi-level wind vectors</div>
                   </div>
                 </div>
@@ -242,7 +277,7 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
             <ToggleRow
               icon={Compass}
               label="Global Airports"
-              sub="OurAirports hubs + click for runways & METAR"
+              sub="Select an airport for runways and weather"
               active={layers.airports}
               accent="text-sky-400"
               onClick={() => toggle('airports')}
@@ -257,8 +292,15 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
             />
             <ToggleRow
               icon={Tag}
-              label="Color by altitude" sub="Low to high · green, blue, violet" active={!!layers.byHeight} accent="text-sky-400" onClick={()=>toggle('byHeight')} />
-            <ToggleRow icon={Tag} label="Highlight military aircraft"
+              label="Color by altitude"
+              sub="Low to high · green, blue, violet"
+              active={!!layers.byHeight}
+              accent="text-sky-400"
+              onClick={() => toggle('byHeight')}
+            />
+            <ToggleRow
+              icon={Tag}
+              label="Highlight military aircraft"
               sub="Show in amber"
               active={layers.highlightMilitary}
               accent="text-orange-400"

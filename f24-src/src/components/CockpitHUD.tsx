@@ -45,7 +45,7 @@ export function CockpitHUD({ plane, detail, mode, onChangeMode }: CockpitHUDProp
           </div>
           <div className="mt-1 flex items-center gap-2 text-[10px] text-emerald-400/90">
             <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 ring-1 ring-emerald-400/30">
-              {plane.navModes?.length ? plane.navModes.slice(0, 3).join(' · ').toUpperCase() : 'Modes unavailable'}
+              {plane.navModes?.length ? plane.navModes.slice(0, 3).join(' · ').toUpperCase() : 'Simulated view'}
             </span>
             {plane.mcpAlt !== null && (
               <span className="text-fuchsia-300">MCP {plane.mcpAlt.toLocaleString()} FT</span>
@@ -70,9 +70,9 @@ export function CockpitHUD({ plane, detail, mode, onChangeMode }: CockpitHUDProp
         <div className="pointer-events-auto glass-panel flex items-center gap-1 rounded-xl p-1">
           {(
             [
-              ['cockpit', 'Cockpit POV', Eye],
-              ['chase', 'Chase 3D', Camera],
-              ['orbit', '360° Orbit', Compass],
+              ['cockpit', 'Cockpit', Eye],
+              ['chase', 'Chase', Camera],
+              ['orbit', 'Orbit', Compass],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -182,7 +182,7 @@ export function CockpitHUD({ plane, detail, mode, onChangeMode }: CockpitHUDProp
             <circle cx="0" cy="0" r="2.2" fill="#fbbf24" />
           </svg>
           <div className="absolute -bottom-3 font-mono-tech text-[10px] text-emerald-300/90">
-            BANK {bankDeg > 0 ? `R ${bankDeg.toFixed(1)}°` : bankDeg < 0 ? `L ${Math.abs(bankDeg).toFixed(1)}°` : '0.0°'}
+            BANK {plane.roll===null?"—":bankDeg > 0 ? `R ${bankDeg.toFixed(1)}°` : bankDeg < 0 ? `L ${Math.abs(bankDeg).toFixed(1)}°` : '0.0°'}
           </div>
         </div>
 
@@ -190,7 +190,7 @@ export function CockpitHUD({ plane, detail, mode, onChangeMode }: CockpitHUDProp
         <div className="glass-panel w-32 rounded-xl border-emerald-400/35 p-2.5 font-mono-tech">
           <div className="text-[9px] tracking-wider text-emerald-400/80">BARO ALT</div>
           <div className="my-1 rounded bg-emerald-500/15 px-2 py-1 text-right text-lg font-extrabold text-emerald-300 ring-1 ring-emerald-400/50">
-            {plane.onGround ? 'GND' : alt.toLocaleString()}
+            {plane.onGround ? 'GND' : plane.altBaro?.toLocaleString()||'—'}
           </div>
           <div className="space-y-0.5 text-[10px] text-slate-300">
             <div className="flex justify-between">

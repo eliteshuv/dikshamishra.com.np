@@ -23,7 +23,7 @@ interface AnalyticsModalProps {
   aircraft: Aircraft[];
   totalGlobal: number;
   militaryCount: number;
-  laddCount: number;
+
   emergencies: Aircraft[];
   spaceWeather: SpaceWeatherData | null;
   faaNas: FaaNasStatus | null;
@@ -37,7 +37,7 @@ export function AnalyticsModal({
   aircraft,
   totalGlobal,
   militaryCount,
-  laddCount,
+
   emergencies,
   spaceWeather,
   faaNas,
@@ -118,7 +118,7 @@ export function AnalyticsModal({
             <KpiCard label="AIRBORNE" value={airborne.length.toLocaleString()} color="text-emerald-300" icon={Activity} />
             <KpiCard label="MILITARY" value={militaryCount.toLocaleString()} color="text-orange-300" icon={Shield} />
             <KpiCard label="GROUND" value={onGround.toLocaleString()} color="text-violet-300" icon={Sparkles} />
-            <KpiCard label="SIGMETS" value={String(sigmetCount)} color="text-amber-300" icon={AlertTriangle} />
+            <KpiCard label="SIGMETS" value={hazards?String(sigmetCount):"—"} color="text-amber-300" icon={AlertTriangle} />
             <KpiCard
               label="EMERGENCIES"
               value={String(emergencies.length)}
@@ -127,7 +127,7 @@ export function AnalyticsModal({
             />
           </div>
 
-          {/* Live Record Holders (Click to Intercept!) */}
+          {/* Regional leaders */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <RecordCard
               title="FASTEST IN AIRSPACE"
@@ -166,7 +166,7 @@ export function AnalyticsModal({
                     <div className="flex h-24 w-full items-end rounded-md bg-slate-950/60 p-0.5">
                       <div
                         className={`w-full rounded-sm ${b.color} opacity-90 transition-all`}
-                        style={{ height: `${Math.max(8, Math.round((b.count / maxBand) * 100))}%` }}
+                        style={{ height: `${Math.round((b.count / maxBand) * 100)}%` }}
                       />
                     </div>
                     <span className="font-mono-tech text-[9px] text-slate-400">{b.label}</span>
@@ -205,7 +205,7 @@ export function AnalyticsModal({
             {/* Top Airlines */}
             <div className="rounded-2xl border border-slate-800/90 bg-slate-900/55 p-4">
               <div className="mb-3 text-[11px] font-bold tracking-wider text-slate-300 uppercase">
-                Busiest Airlines Live
+                Most flights by airline
               </div>
               <div className="space-y-2 text-xs">
                 {topAirlines.length === 0 ? (
@@ -265,7 +265,7 @@ export function AnalyticsModal({
                   </div>
                 </div>
               ) : (
-                <div className="text-xs text-slate-400">Loading NOAA SWPC planetary K-index...</div>
+                <div className="text-xs text-slate-400">Waiting for NOAA data.</div>
               )}
             </div>
 
@@ -298,12 +298,12 @@ export function AnalyticsModal({
                   ))}
                   {faaNas.groundStops.length === 0 && faaNas.groundDelays.length === 0 && faaNas.closures.length === 0 && (
                     <div className="rounded-lg bg-emerald-500/10 p-3 text-emerald-300">
-                      All US National Airspace hubs operating normally — zero ground stops or delays.
+                      No ground stops, delays or closures in this report.
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="text-xs text-slate-400">Loading FAA NAS status...</div>
+                <div className="text-xs text-slate-400">Waiting for FAA data.</div>
               )}
             </div>
           </div>
@@ -311,7 +311,7 @@ export function AnalyticsModal({
           {/* Open-Source Data Feeds Status */}
           <div className="rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5">
             <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              <Gauge className="h-3.5 w-3.5 text-sky-400" /> Live Open-Source Telemetry Sources
+              <Gauge className="h-3.5 w-3.5 text-sky-400" /> Feed status
             </div>
             <div className="flex flex-wrap gap-2 font-mono-tech text-[10.5px]">
               {[

@@ -1,8 +1,8 @@
-import {query,initial} from './utils/atlas';
-import {haversineNm} from './utils/geo';
-import {nearbyTraffic} from '../server/catalog.mjs';
-import {trace,routeFor,lookup} from './utils/api';
-import type {Panel,View} from './components/TopCommandBar';
+import { query, initial } from './utils/atlas';
+import { haversineNm } from './utils/geo';
+import { nearbyTraffic } from '../server/catalog.mjs';
+import { trace, routeFor, lookup } from './utils/api';
+import type { Panel, View } from './components/TopCommandBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   Aircraft,
@@ -72,6 +72,7 @@ function loadJsonStorage<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
+  const [flat, setFlat] = useState(false);
   const mapRef = useRef<RadarMapHandle | null>(null);
 
   // Core Radar State
@@ -83,10 +84,7 @@ export default function App() {
   }>({ ...initial, bbox: [36, -12, 58, 22] });
 
   const [rawAircraft, setRawAircraft] = useState<Aircraft[]>([]);
-  const [totalGlobal, setTotalGlobal] = useState(0);
-  const [militaryCount, setMilitaryCount] = useState(0);
-  const [laddCount, setLaddCount] = useState(0);
-  const [emergencies, setEmergencies] = useState<Aircraft[]>([]);
+
   const [feedHealth, setFeedHealth] = useState<
     Record<string, { ok: boolean; count?: number; latencyMs?: number; updatedAt: number }>
   >({});
@@ -104,30 +102,32 @@ export default function App() {
   const [loadingAirport, setLoadingAirport] = useState(false);
 
   // Layers, Filters, Panels & Tools
-  const [layers, setLayers] = useState<LayerState>(()=>({...DEFAULT_LAYERS,...loadJsonStorage('aether_layers',{})}));
-  useEffect(()=>{if(cockpitMode==='off')try{localStorage.aether_layers=JSON.stringify(layers)}catch{}},[layers,cockpitMode]);
+  const [layers, setLayers] = useState<LayerState>(() => ({
+    ...DEFAULT_LAYERS,
+    ...loadJsonStorage('aether_layers', {}),
+  }));
+  useEffect(() => {
+    if (cockpitMode === 'off')
+      try {
+        localStorage.aether_layers = JSON.stringify(layers);
+      } catch {}
+  }, [layers, cockpitMode]);
   const [filters, setFilters] = useState<FilterState>(() => ({
     ...DEFAULT_FILTERS,
     categories: { ...DEFAULT_FILTERS.categories },
   }));
   const [activePanel, setActivePanel] = useState<Panel>('none');
   const [measureActive, setMeasureActive] = useState(false);
-  const [cursorInfo, setCursorInfo] = useState<{
-    lat: number;
-    lon: number;
-    windKt?: number;
-    windDir?: number;
-  } | null>(null);
 
   // Watchlist & Custom Alerts (persisted)
   const [watchlistHexes, setWatchlistHexes] = useState<string[]>(() =>
-    loadJsonStorage<string[]>('aether_watchlist', [])
+    loadJsonStorage<string[]>('aether_watchlist', []),
   );
   const [alertRules, setAlertRules] = useState<CustomAlertRule[]>(() =>
     loadJsonStorage<CustomAlertRule[]>('aether_alerts', [
       { id: 'preset-a388', label: 'TYPE: A388', kind: 'type', value: 'A388', enabled: true },
       { id: 'preset-b748', label: 'TYPE: B748', kind: 'type', value: 'B748', enabled: true },
-    ])
+    ]),
   );
 
   useEffect(() => {
@@ -158,84 +158,125 @@ export default function App() {
   const [spaceWeather, setSpaceWeather] = useState<SpaceWeatherData | null>(null);
   const [faaNas, setFaaNas] = useState<FaaNasStatus | null>(null);
 
-  // Session DVR Flight Replay Recorder
+  // Session history
   const [dvrSnapshots, setDvrSnapshots] = useState<DvrSnapshot[]>([]);
   const [dvrIdx, setDvrIdx] = useState<number | null>(null);
   const lastDvrRecordRef = useRef(0);
 
-  const [failure,setFailure]=useState(false);
-  const [stamp,setStamp]=useState(0);
-  const [hint,setHint]=useState('');
-  const first=useRef(true);
-  const lastSelected=useRef<Aircraft|null>(null);
-  const viewportRef=useRef(viewport);
-  viewportRef.current=viewport;
-  const request=useRef(0);
-  const fetchLiveAircraft=useCallback(async()=>{
-    if(document.hidden)return;
-    const vp=viewportRef.current;
-    const id=++request.current;
-    try{
-      const res=await api.getAircraft({lat:vp.lat,lon:vp.lon,dist:vp.zoom>=9?80:vp.zoom>=7.5?160:250});
-      if(id!==request.current)return;
+  const [failure, setFailure] = useState(false);
+  const [stamp, setStamp] = useState(0);
+  useEffect(() => {
+    if (!stamp || dvrIdx !== null) return;
+    const timer = window.setTimeout(() => setFailure(true), Math.max(0, stamp + 60000 - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [stamp, dvrIdx]);
+  const [hint, setHint] = useState('');
+  const first = useRef(true);
+  const lastSelected = useRef<Aircraft | null>(null);
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
+  const request = useRef(0);
+  const fetchLiveAircraft = useCallback(async () => {
+    if (document.hidden) return;
+    const vp = viewportRef.current;
+    const id = ++request.current;
+    try {
+      const res = await api.getAircraft({
+        lat: vp.lat,
+        lon: vp.lon,
+        dist: vp.zoom >= 9 ? 80 : vp.zoom >= 7.5 ? 160 : 250,
+      });
+      if (id !== request.current) return;
       setRawAircraft(res.aircraft);
-      setTotalGlobal(res.totalGlobal);
-      setMilitaryCount(res.militaryCount);
-      setEmergencies(res.emergencies);
+
       setFeedHealth(res.health);
-      setStamp(res.ts);setFailure(false);
-      if (res.ts-lastDvrRecordRef.current>=10000 && res.aircraft.length){
-        lastDvrRecordRef.current=res.ts;
-        setDvrSnapshots(prev=>[...prev,{ts:res.ts,aircraft:res.aircraft}].slice(-40));
+      setStamp(res.ts);
+      setFailure(Date.now() - res.ts > 60000);
+      if (res.ts - lastDvrRecordRef.current >= 10000 && res.aircraft.length) {
+        lastDvrRecordRef.current = res.ts;
+        setDvrSnapshots((prev) => [...prev, { ts: res.ts, aircraft: res.aircraft }].slice(-40));
       }
-      if(first.current){
-        const hex=query.get('flight');
-        if(hex&&/^[a-f0-9]{6}$/.test(hex)){
-          let p=res.aircraft.find(p=>p.hex===hex);
-          if(!p)p=(await lookup(hex).catch(()=>[]))[0];
-          if(!first.current)return;
-          first.current=false;
-          if(p){lastSelected.current=p;setSelectedHex(p.hex);mapRef.current?.flyTo(p.lon,p.lat,8)}
-          else setHint('This aircraft is no longer reporting a position.');
-        }else if(!query.has('lat')){
-          const mobile=innerWidth<720;
-          const score=(p:Aircraft)=>Math.hypot(p.lat-initial.lat-(mobile?0.36:0),(p.lon-initial.lon-(mobile?0:0.48))*.7)+(p.category==='widebody'||p.category==='heavy'?0:.22);
-          const candidates=res.aircraft.filter(p=>p.callsign&&!p.isMilitary&&(p.altBaro||0)>15000&&score(p)<(mobile?.75:1.3)).sort((a,b)=>score(a)-score(b)).slice(0,4);
-          if(candidates.length){
-            const routes=await Promise.all(candidates.map(p=>routeFor(p).catch(()=>null)));
-            if(!first.current)return;
-            first.current=false;
-            const p=candidates.find((p,i)=>{
-              const r=routes[i]; if(!r)return false;
-              const a=r.origin,b=r.destination;
-              return haversineNm(p.lat,p.lon,a.lat,a.lon)+haversineNm(p.lat,p.lon,b.lat,b.lon)<haversineNm(a.lat,a.lon,b.lat,b.lon)*1.35+50;
-            })||candidates[0];
-            lastSelected.current=p;setSelectedHex(p.hex);
+      if (first.current && Math.abs(vp.lat - initial.lat) < 0.15 && Math.abs(vp.lon - initial.lon) < 0.15) {
+        const hex = query.get('flight');
+        if (hex && /^[a-f0-9]{6}$/.test(hex)) {
+          let p = res.aircraft.find((p) => p.hex === hex);
+          if (!p) p = (await lookup(hex).catch(() => []))[0];
+          if (!first.current || id !== request.current) return;
+          first.current = false;
+          if (p) {
+            lastSelected.current = p;
+            setSelectedHex(p.hex);
+            mapRef.current?.flyTo(p.lon, p.lat, 8);
+          } else setHint('This aircraft is no longer reporting a position.');
+        } else if (!query.has('lat')) {
+          const mobile = innerWidth < 720;
+          const score = (p: Aircraft) =>
+            Math.hypot(
+              p.lat - initial.lat - (mobile ? 0.36 : 0),
+              (p.lon - initial.lon - (mobile ? 0 : 0.48)) * 0.7,
+            ) + (p.category === 'widebody' || p.category === 'heavy' ? 0 : 0.22);
+          const candidates = res.aircraft
+            .filter(
+              (p) =>
+                p.callsign && !p.isMilitary && (p.altBaro || 0) > 15000 && score(p) < (mobile ? 0.75 : 1.3),
+            )
+            .sort((a, b) => score(a) - score(b))
+            .slice(0, 4);
+          if (candidates.length) {
+            const routes = await Promise.all(candidates.map((p) => routeFor(p).catch(() => null)));
+            if (!first.current || id !== request.current) return;
+            first.current = false;
+            const p =
+              candidates.find((p, i) => {
+                const r = routes[i];
+                if (!r) return false;
+                const a = r.origin,
+                  b = r.destination;
+                return (
+                  haversineNm(p.lat, p.lon, a.lat, a.lon) + haversineNm(p.lat, p.lon, b.lat, b.lon) <
+                  haversineNm(a.lat, a.lon, b.lat, b.lon) * 1.35 + 50
+                );
+              }) || candidates[0];
+            lastSelected.current = p;
+            setSelectedHex(p.hex);
           }
         }
       }
-    }catch{if(id===request.current)setFailure(true)}
-  },[]);
-  const cell=[Math.round(viewport.lat*2),Math.round(viewport.lon*2),viewport.zoom>=9?1:viewport.zoom>=7.5?2:3].join('/');
-  useEffect(()=>{
-    if(dvrIdx!==null)return;
-    let stopped=false;
-    let timer:number;
-    const load=async()=>{
+    } catch {
+      if (id === request.current) setFailure(true);
+    }
+  }, []);
+  const cell = [
+    Math.round(viewport.lat * 2),
+    Math.round(viewport.lon * 2),
+    viewport.zoom >= 9 ? 1 : viewport.zoom >= 7.5 ? 2 : 3,
+  ].join('/');
+  useEffect(() => {
+    if (dvrIdx !== null) return;
+    let stopped = false;
+    let timer: number;
+    const load = async () => {
       window.clearTimeout(timer);
       await fetchLiveAircraft();
-      if(!stopped)timer=window.setTimeout(load,16000);
+      if (!stopped) timer = window.setTimeout(load, 16000);
     };
-    const visible=()=>{if(!document.hidden)load()};
-    timer=window.setTimeout(load,first.current?0:480);
-    document.addEventListener('visibilitychange',visible);
-    return ()=>{stopped=true;++request.current;window.clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
-  },[cell,fetchLiveAircraft,dvrIdx!==null]);
-  const handleViewportChange=useCallback((vp:View)=>setViewport(vp),[]);
+    const visible = () => {
+      if (!document.hidden) load();
+    };
+    timer = window.setTimeout(load, first.current ? 0 : 480);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      stopped = true;
+      ++request.current;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [cell, fetchLiveAircraft, dvrIdx !== null]);
+  const handleViewportChange = useCallback((vp: View) => setViewport(vp), []);
 
   // Fetch RainViewer Frames
   useEffect(() => {
-    if (!layers.rainRadar)return;
+    if (!layers.rainRadar) return;
     let active = true;
     const load = async () => {
       try {
@@ -267,10 +308,10 @@ export default function App() {
     return () => clearInterval(id);
   }, [radarPlaying, layers.rainRadar, rainViewer]);
 
-  // Fetch Wind Grid (preloaded for cursor telemetry + animated jetstream)
+  // Fetch wind data only when visible.
   useEffect(() => {
     let active = true;
-    if(!layers.windFlow)return;
+    if (!layers.windFlow) return;
     api
       .getWindGrid(layers.windLevel)
       .then((g) => {
@@ -280,7 +321,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [layers.windLevel,layers.windFlow]);
+  }, [layers.windLevel, layers.windFlow]);
 
   // Fetch Airports in Viewport
   useEffect(() => {
@@ -340,7 +381,7 @@ export default function App() {
   // Fetch Space Weather & FAA NAS when Command Analytics opens (or pre-warm once)
   useEffect(() => {
     let active = true;
-    if(activePanel!=="analytics")return;
+    if (activePanel !== 'analytics') return;
     api
       .getSpaceWeather()
       .then((s) => active && setSpaceWeather(s))
@@ -357,23 +398,42 @@ export default function App() {
   // Fetch Selected Flight Enrichment + Live Breadcrumb Trail
   const activeSourceAircraft = useMemo(
     () => (dvrIdx !== null && dvrSnapshots[dvrIdx] ? dvrSnapshots[dvrIdx].aircraft : rawAircraft),
-    [dvrIdx, dvrSnapshots, rawAircraft]
+    [dvrIdx, dvrSnapshots, rawAircraft],
   );
 
-  const selectedPlane=useMemo(()=>{
-    if(!selectedHex)return null;
-    const p=activeSourceAircraft.find(a=>a.hex===selectedHex);
-    if(p)lastSelected.current=p;
-    return p|| (dvrIdx===null&&lastSelected.current?.hex===selectedHex?lastSelected.current:null);
-  },[selectedHex,activeSourceAircraft,dvrIdx]);
-  const currentDetail=useMemo(()=>selectedDetail?.hex===selectedHex&&selectedPlane?{...selectedDetail,live:selectedPlane,trail:trace(selectedPlane.hex,selectedPlane.ts)}:null,[selectedDetail,selectedPlane,selectedHex]);
-  useEffect(()=>{
-    if(!selectedHex||!selectedPlane){setSelectedDetail(null);return}
-    let active=true;
+  const selectedPlane = useMemo(() => {
+    if (!selectedHex) return null;
+    const p = activeSourceAircraft.find((a) => a.hex === selectedHex);
+    if (p) lastSelected.current = p;
+    return p || (dvrIdx === null && lastSelected.current?.hex === selectedHex ? lastSelected.current : null);
+  }, [selectedHex, activeSourceAircraft, dvrIdx]);
+  const currentDetail = useMemo(
+    () =>
+      selectedDetail?.hex === selectedHex && selectedPlane
+        ? { ...selectedDetail, live: selectedPlane, trail: trace(selectedPlane.hex, selectedPlane.ts) }
+        : null,
+    [selectedDetail, selectedPlane, selectedHex],
+  );
+  useEffect(() => {
+    if (!selectedHex || !selectedPlane) {
+      setSelectedDetail(null);
+      return;
+    }
+    let active = true;
     setLoadingFlight(true);
-    api.getFlightDetail(selectedHex,selectedPlane).then(d=>{if(active)setSelectedDetail(d)}).catch(()=>{}).finally(()=>{if(active)setLoadingFlight(false)});
-    return ()=>{active=false}
-  },[selectedHex,selectedPlane?.callsign]);
+    api
+      .getFlightDetail(selectedHex, selectedPlane)
+      .then((d) => {
+        if (active) setSelectedDetail(d);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingFlight(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedHex, selectedPlane?.callsign]);
   // Fetch Selected Airport Details
   useEffect(() => {
     if (!selectedAirportCode) {
@@ -381,13 +441,16 @@ export default function App() {
       return;
     }
     let active = true;
-    setAirportDetail(null);setLoadingAirport(true);
+    setAirportDetail(null);
+    setLoadingAirport(true);
     api
       .getAirportDetail(selectedAirportCode)
       .then((d) => {
         if (active) setAirportDetail(d);
       })
-      .catch(() => {if(active)setHint("Airport details unavailable.")})
+      .catch(() => {
+        if (active) setHint('Airport details unavailable.');
+      })
       .finally(() => {
         if (active) setLoadingAirport(false);
       });
@@ -396,7 +459,7 @@ export default function App() {
     };
   }, [selectedAirportCode]);
 
-  // Unlimited Filter Pipeline
+  // Regional traffic filters
   const filteredAircraft = useMemo(() => {
     const parseTokens = (s: string) =>
       s
@@ -409,15 +472,14 @@ export default function App() {
     const sqkToks = parseTokens(filters.squawkQuery);
 
     return activeSourceAircraft.filter((p) => {
-
       if (filters.militaryOnly && !p.isMilitary) return false;
-      if (filters.laddOnly && !p.isLadd && !p.isPia) return false;
+
       if (filters.emergencyOnly && !p.isEmergency) return false;
       if (filters.airborneOnly && p.onGround) return false;
       if (filters.groundOnly && !p.onGround) return false;
       if (!filters.categories[p.category]) return false;
 
-      const alt = p.onGround ? 0 : p.altBaro ?? 0;
+      const alt = p.onGround ? 0 : (p.altBaro ?? 0);
       if (alt < filters.minAlt || alt > filters.maxAlt) return false;
 
       const spd = p.gs ?? 0;
@@ -445,7 +507,7 @@ export default function App() {
     if (filters.minAlt > 0 || filters.maxAlt < 55000) n++;
     if (filters.minSpeed > 0 || filters.maxSpeed < 750) n++;
     if (filters.militaryOnly) n++;
-    if (filters.laddOnly) n++;
+
     if (filters.emergencyOnly) n++;
     if (filters.airborneOnly || filters.groundOnly) n++;
     if (filters.airlineQuery.trim()) n++;
@@ -456,15 +518,37 @@ export default function App() {
     return n;
   }, [filters]);
 
-  const visible=useMemo(()=>{
-    const [s,w,n,e]=viewport.bbox;
-    return filteredAircraft.filter(a=>a.lat>=s&&a.lat<=n&&[a.lon,a.lon+360,a.lon-360].some(x=>x>=w&&x<=e));
-  },[viewport,filteredAircraft]);
-  const toggle=(p:Panel)=>setActivePanel(v=>p===v?'none':p);
-  const reset=()=>{first.current=false;setActivePanel('none');setSelectedAirportCode(null);setSelectedHex(null);setFollowSelected(false);setHint('');setMeasureActive(false)};
+  const visible = useMemo(() => {
+    const [s, w, n, e] = viewport.bbox;
+    return filteredAircraft.filter(
+      (a) => a.lat >= s && a.lat <= n && [a.lon, a.lon + 360, a.lon - 360].some((x) => x >= w && x <= e),
+    );
+  }, [viewport, filteredAircraft]);
+  const toggle = (p: Panel) => setActivePanel((v) => (p === v ? 'none' : p));
+  const alerts = useMemo(
+    () =>
+      visible.filter((p) =>
+        alertRules.some((r) => {
+          if (!r.enabled || !r.value.trim() || r.kind === 'military_nearby') return false;
+          const field = r.kind === 'type' ? p.typeCode : p[r.kind];
+          return field.includes(r.value.trim().toUpperCase());
+        }),
+      ),
+    [visible, alertRules],
+  );
+  const reset = () => {
+    first.current = false;
+    setActivePanel('none');
+    setSelectedAirportCode(null);
+    setSelectedHex(null);
+    setFollowSelected(false);
+    setHint('');
+    setMeasureActive(false);
+  };
   // Handlers
   const handleSelectAircraft = useCallback((plane: Aircraft | null, fly = false) => {
-    reset(); lastSelected.current=plane;
+    reset();
+    lastSelected.current = plane;
     if (!plane) {
       setSelectedHex(null);
       setFollowSelected(false);
@@ -479,11 +563,17 @@ export default function App() {
   }, []);
 
   const handleSelectAirport = useCallback((ap: Airport | string) => {
-    reset();setSelectedHex(null);
+    reset();
+    setDvrIdx(null);
+    setSelectedHex(null);
     setFollowSelected(false);
     setCockpitMode('off');
     if (typeof ap === 'string') {
-      setSelectedAirportCode(ap);api.search(ap).then(({airports})=>{const a=airports[0];if(a)mapRef.current?.flyTo(a.lon,a.lat,10)});
+      setSelectedAirportCode(ap);
+      api.search(ap).then(({ airports }) => {
+        const a = airports[0];
+        if (a) mapRef.current?.flyTo(a.lon, a.lat, 10);
+      });
     } else {
       setSelectedAirportCode(ap.ident);
       mapRef.current?.flyTo(ap.lon, ap.lat, 9.5, 0, 0);
@@ -493,7 +583,9 @@ export default function App() {
   const handleCockpitModeChange = useCallback(
     (next: CockpitCamMode) => {
       if (next !== 'off' && cockpitMode === 'off') {
-        // Switch automatically to crisp Satellite Imagery for realistic 3D Cockpit terrain!
+        setActivePanel('none');
+        setMeasureActive(false);
+        // Save the existing map style while flying.
         prevMapStyleRef.current = layers.mapStyle;
         if (layers.mapStyle === 'dark_radar' || layers.mapStyle === 'light_aviation') {
           setLayers((prev) => ({ ...prev, mapStyle: 'satellite', globe3D: false }));
@@ -505,16 +597,19 @@ export default function App() {
           setLayers((prev) => ({ ...prev, mapStyle: restore }));
           prevMapStyleRef.current = null;
         }
-        setFollowSelected(false);mapRef.current?.resetNorth();
+        setFollowSelected(false);
+        mapRef.current?.resetNorth();
       }
       setCockpitMode(next);
     },
-    [cockpitMode, layers.mapStyle]
+    [cockpitMode, layers.mapStyle],
   );
 
   const handleSelectHotspot = useCallback((h: Hotspot) => {
     setCockpitMode('off');
-    reset();setDvrIdx(null);setLayers(prev=>({...prev,terrain3D:false,globe3D:false}));
+    reset();
+    setDvrIdx(null);
+    setLayers((prev) => ({ ...prev, terrain3D: false, globe3D: false }));
     if (h.terrain) {
       setLayers((prev) => ({ ...prev, terrain3D: true, mapStyle: 'satellite', globe3D: false }));
     } else if (h.id === 'global') {
@@ -526,7 +621,11 @@ export default function App() {
   // Keyboard Shortcuts (Esc / G / W / R)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
         return;
       }
       if (e.key === 'Escape') {
@@ -537,9 +636,9 @@ export default function App() {
           setSelectedHex(null);
           setSelectedAirportCode(null);
         }
-      } else if (e.key.toLowerCase() === 'g') {
+      } else if (!flat && e.key.toLowerCase() === 'g') {
         setLayers((p) => ({ ...p, globe3D: !p.globe3D }));
-      } else if (e.key.toLowerCase() === 'w') {
+      } else if (!flat && e.key.toLowerCase() === 'w') {
         setLayers((p) => ({ ...p, windFlow: !p.windFlow }));
       } else if (e.key.toLowerCase() === 'r') {
         setLayers((p) => ({ ...p, rainRadar: !p.rainRadar }));
@@ -547,13 +646,22 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cockpitMode, measureActive, activePanel, handleCockpitModeChange]);
+  }, [cockpitMode, measureActive, activePanel, handleCockpitModeChange, flat]);
 
   return (
-    <div className={'app '+(activePanel!=='none'?'hasPanel ':'')+(cockpitMode!=='off'?'cockpit ':'')+(selectedPlane||selectedAirportCode?'hasSelection':'')}>
+    <div
+      className={
+        'app ' +
+        (activePanel !== 'none' ? 'hasPanel ' : '') +
+        (cockpitMode !== 'off' ? 'cockpit ' : '') +
+        (selectedPlane || selectedAirportCode ? 'hasSelection' : '')
+      }
+    >
       {/* Core MapLibre 2D/3D Globe + Weather + Aircraft Engine */}
       <RadarMap
         ref={mapRef}
+        flat={flat}
+        onMapFailure={() => setFlat(true)}
         aircraft={filteredAircraft}
         selectedHex={selectedHex}
         selectedDetail={currentDetail}
@@ -572,19 +680,55 @@ export default function App() {
         onSelectAircraft={(p) => handleSelectAircraft(p, false)}
         onSelectAirport={handleSelectAirport}
         onViewportChange={handleViewportChange}
-        onCursorMove={()=>{}}
       />
 
-      {cockpitMode==='off'&&<TopCommandBar
-        panel={activePanel} toggle={toggle} count={visible.length} view={viewport} saved={watchlistHexes}
-        source={Object.keys(feedHealth)[0]||'ADS-B'} timestamp={dvrIdx===null?stamp:dvrSnapshots[dvrIdx]?.ts}
-        status={dvrIdx!==null?'Replay':failure?'Delayed':!stamp?'Connecting':'Live'}
-        remove={h=>setWatchlistHexes(prev=>prev.filter(x=>x!==h))} planes={activeSourceAircraft}
-        select={p=>handleSelectAircraft(p,true)} airport={handleSelectAirport} fly={handleSelectHotspot}
-      />}
-      {cockpitMode==='off'&& (hint||failure||dvrIdx!==null||viewport.zoom<6.5)&&<button className="toast notice" onClick={()=>hint?setHint(''):dvrIdx!==null?setDvrIdx(null):failure?fetchLiveAircraft():mapRef.current?.flyTo(viewport.lon,viewport.lat,7.7)}>
-        {hint?hint+' ×':dvrIdx!==null?'Playback · Return to live':failure?(stamp?'Feed delayed · Retry':'Traffic unavailable · Retry'):'Regional feed · 250 nm radius · Zoom in'}
-      </button>}
+      {cockpitMode === 'off' && (
+        <TopCommandBar
+          panel={activePanel}
+          toggle={toggle}
+          count={visible.length}
+          view={viewport}
+          saved={watchlistHexes}
+          source={Object.keys(feedHealth)[0] || 'ADS-B'}
+          timestamp={dvrIdx === null ? stamp : dvrSnapshots[dvrIdx]?.ts}
+          status={dvrIdx !== null ? 'Replay' : failure ? 'Delayed' : !stamp ? 'Connecting' : 'Live'}
+          remove={(h) => setWatchlistHexes((prev) => prev.filter((x) => x !== h))}
+          planes={activeSourceAircraft}
+          select={(p) => {
+            setDvrIdx(null);
+            handleSelectAircraft(p, true);
+          }}
+          airport={(a) => {
+            setDvrIdx(null);
+            handleSelectAirport(a);
+          }}
+          fly={handleSelectHotspot}
+        />
+      )}
+      {cockpitMode === 'off' && (hint || failure || dvrIdx !== null || viewport.zoom < 6.5) && (
+        <button
+          className="toast notice"
+          onClick={() =>
+            hint
+              ? setHint('')
+              : dvrIdx !== null
+                ? setDvrIdx(null)
+                : failure
+                  ? fetchLiveAircraft()
+                  : mapRef.current?.flyTo(viewport.lon, viewport.lat, 7.7)
+          }
+        >
+          {hint
+            ? hint + ' ×'
+            : dvrIdx !== null
+              ? 'Playback · Return to live'
+              : failure
+                ? stamp
+                  ? 'Feed delayed · Retry'
+                  : 'Traffic unavailable · Retry'
+                : 'Regional feed · 250 nm radius · Zoom in'}
+        </button>
+      )}
       {/* 3D Glass-Cockpit PFD HUD Overlay */}
       {selectedPlane && cockpitMode !== 'off' && (
         <CockpitHUD
@@ -597,7 +741,10 @@ export default function App() {
 
       {/* Left Flight Telemetry Drawer (hidden while immersed in full 3D Cockpit HUD) */}
       {selectedPlane && cockpitMode === 'off' && (
-        <FlightDrawer key={selectedPlane.hex} stale={failure||selectedPlane.ts<stamp-30000&&dvrIdx===null}
+        <FlightDrawer
+          flat={flat}
+          key={selectedPlane.hex}
+          stale={failure || (selectedPlane.ts < stamp - 30000 && dvrIdx === null)}
           plane={selectedPlane}
           detail={currentDetail}
           loading={loadingFlight}
@@ -605,12 +752,16 @@ export default function App() {
           inWatchlist={watchlistHexes.includes(selectedPlane.hex)}
           cockpitMode={cockpitMode}
           onClose={() => handleSelectAircraft(null)}
-          onToggleFollow={() => {if(!followSelected)mapRef.current?.flyTo(selectedPlane.lon,selectedPlane.lat,Math.max(8,viewport.zoom));setFollowSelected((v) => !v)}}
+          onToggleFollow={() => {
+            if (!followSelected)
+              mapRef.current?.flyTo(selectedPlane.lon, selectedPlane.lat, Math.max(8, viewport.zoom));
+            setFollowSelected((v) => !v);
+          }}
           onToggleWatchlist={() =>
             setWatchlistHexes((prev) =>
               prev.includes(selectedPlane.hex)
                 ? prev.filter((h) => h !== selectedPlane.hex)
-                : [selectedPlane.hex, ...prev]
+                : [selectedPlane.hex, ...prev],
             )
           }
           onCenter={() => mapRef.current?.flyTo(selectedPlane.lon, selectedPlane.lat, 9.5, 0, 0)}
@@ -621,12 +772,17 @@ export default function App() {
 
       {/* Left Airport Command Center Drawer */}
       {selectedAirportCode && !selectedPlane && cockpitMode === 'off' && (
-        <AirportDrawer key={selectedAirportCode}
-          detail={airportDetail?{...airportDetail,traffic:nearbyTraffic(airportDetail.airport,activeSourceAircraft,55)}:null}
+        <AirportDrawer
+          key={selectedAirportCode}
+          detail={
+            airportDetail
+              ? { ...airportDetail, traffic: nearbyTraffic(airportDetail.airport, activeSourceAircraft, 55) }
+              : null
+          }
           loading={loadingAirport}
           onClose={() => setSelectedAirportCode(null)}
           onSelectFlightHex={(hex, lat, lon) => {
-            const existing = rawAircraft.find((a) => a.hex === hex);
+            const existing = activeSourceAircraft.find((a) => a.hex === hex);
             if (existing) {
               handleSelectAircraft(existing, true);
             } else {
@@ -642,6 +798,7 @@ export default function App() {
       {/* Right Weather, Clouds & Aeronautical Charts Panel */}
       {activePanel === 'layers' && cockpitMode === 'off' && (
         <LayersPanel
+          flat={flat}
           layers={layers}
           onChange={setLayers}
           onClose={() => setActivePanel('none')}
@@ -649,18 +806,23 @@ export default function App() {
       )}
 
       {/* Right Unlimited Filters, Watchlist & Alerts Panel */}
-      {activePanel === 'filters' && cockpitMode === 'off' && (
+      {(activePanel === 'filters' || activePanel === 'alerts') && cockpitMode === 'off' && (
         <FilterAlertPanel
+          key={activePanel}
+          openAlerts={activePanel === 'alerts'}
           filters={filters}
           allAircraft={activeSourceAircraft}
           filteredCount={filteredAircraft.length}
           watchlistHexes={watchlistHexes}
           alertRules={alertRules}
-          onChangeFilters={setFilters}
+          onChangeFilters={(next) => {
+            setFilters(next);
+            setSelectedHex(null);
+            setFollowSelected(false);
+            first.current = false;
+          }}
           onRemoveWatchlist={(hex) => setWatchlistHexes((prev) => prev.filter((h) => h !== hex))}
-          onAddAlertRule={(rule) =>
-            setAlertRules((prev) => [{ ...rule, id: `rule-${Date.now()}` }, ...prev])
-          }
+          onAddAlertRule={(rule) => setAlertRules((prev) => [{ ...rule, id: `rule-${Date.now()}` }, ...prev])}
           onDeleteAlertRule={(id) => setAlertRules((prev) => prev.filter((r) => r.id !== id))}
           onSelectAircraft={(p) => handleSelectAircraft(p, true)}
           onClose={() => setActivePanel('none')}
@@ -671,10 +833,9 @@ export default function App() {
       {activePanel === 'analytics' && (
         <AnalyticsModal
           aircraft={filteredAircraft}
-          totalGlobal={totalGlobal}
-          militaryCount={militaryCount}
-          laddCount={laddCount}
-          emergencies={emergencies}
+          totalGlobal={filteredAircraft.length}
+          militaryCount={filteredAircraft.filter((p) => p.isMilitary).length}
+          emergencies={filteredAircraft.filter((p) => p.isEmergency)}
           spaceWeather={spaceWeather}
           faaNas={faaNas}
           hazards={hazards}
@@ -684,13 +845,38 @@ export default function App() {
         />
       )}
 
-      {cockpitMode==='off'&&<BottomTimelineBar panel={activePanel} toggle={toggle} map={mapRef.current} view={viewport}
-        planes={visible} select={p=>handleSelectAircraft(p,true)} filters={activeFilterCount} layers={layers}
-        change={l=>setLayers(prev=>({...prev,...l}))} measure={measureActive} ruler={()=>{setMeasureActive(!measureActive);setActivePanel('none')}}
-        snaps={dvrSnapshots} idx={dvrIdx} seek={setDvrIdx} weather={rainViewer} frame={radarFrameIdx}
-        setFrame={i=>{setRadarPlaying(false);setRadarFrameIdx(i)}} playing={radarPlaying} play={()=>setRadarPlaying(p=>!p)}
-        locate={(lat,lon)=>handleSelectHotspot({id:'near',label:'Nearby',lat,lon,zoom:9})}
-      />}
+      {cockpitMode === 'off' && (
+        <BottomTimelineBar
+          flat={flat}
+          panel={activePanel}
+          toggle={toggle}
+          map={mapRef.current}
+          view={viewport}
+          alerts={alerts.length}
+          planes={visible}
+          select={(p) => handleSelectAircraft(p, true)}
+          filters={activeFilterCount}
+          layers={layers}
+          change={(l) => setLayers((prev) => ({ ...prev, ...l }))}
+          measure={measureActive}
+          ruler={() => {
+            setMeasureActive(!measureActive);
+            setActivePanel('none');
+          }}
+          snaps={dvrSnapshots}
+          idx={dvrIdx}
+          seek={setDvrIdx}
+          weather={rainViewer}
+          frame={radarFrameIdx}
+          setFrame={(i) => {
+            setRadarPlaying(false);
+            setRadarFrameIdx(i);
+          }}
+          playing={radarPlaying}
+          play={() => setRadarPlaying((p) => !p)}
+          locate={(lat, lon) => handleSelectHotspot({ id: 'near', label: 'Nearby', lat, lon, zoom: 9 })}
+        />
+      )}
     </div>
   );
 }
