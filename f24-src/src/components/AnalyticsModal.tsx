@@ -95,10 +95,10 @@ export function AnalyticsModal({
             </div>
             <div>
               <h2 className="text-base font-extrabold tracking-wide text-white">
-                GLOBAL AIRSPACE COMMAND &amp; ATMOSPHERIC TELEMETRY
+                Airspace overview
               </h2>
               <p className="text-xs text-slate-400">
-                100% live open-source ADS-B, Mode-S, AviationWeather.gov, FAA NAS &amp; NOAA Space Weather feeds
+                Regional traffic and weather reports
               </p>
             </div>
           </div>
@@ -114,10 +114,10 @@ export function AnalyticsModal({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Top KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 font-mono-tech">
-            <KpiCard label="GLOBAL LIVE" value={totalGlobal.toLocaleString()} color="text-sky-300" icon={Globe} />
+            <KpiCard label="REGIONAL" value={totalGlobal.toLocaleString()} color="text-sky-300" icon={Globe} />
             <KpiCard label="AIRBORNE" value={airborne.length.toLocaleString()} color="text-emerald-300" icon={Activity} />
             <KpiCard label="MILITARY" value={militaryCount.toLocaleString()} color="text-orange-300" icon={Shield} />
-            <KpiCard label="VIP / LADD" value={laddCount.toLocaleString()} color="text-violet-300" icon={Sparkles} />
+            <KpiCard label="GROUND" value={onGround.toLocaleString()} color="text-violet-300" icon={Sparkles} />
             <KpiCard label="SIGMETS" value={String(sigmetCount)} color="text-amber-300" icon={AlertTriangle} />
             <KpiCard
               label="EMERGENCIES"
@@ -315,16 +315,7 @@ export function AnalyticsModal({
             </div>
             <div className="flex flex-wrap gap-2 font-mono-tech text-[10.5px]">
               {[
-                ['OpenSky Global', feedHealth.opensky?.ok, feedHealth.opensky?.latencyMs],
-                ['adsb.lol Mode-S', feedHealth.adsblol?.ok, feedHealth.adsblol?.latencyMs],
-                ['AviationWeather.gov', true, undefined],
-                ['RainViewer Radar', true, undefined],
-                ['Open-Meteo Winds', true, undefined],
-                ['SSEC IR Clouds', true, undefined],
-                ['NASA GIBS VIIRS', true, undefined],
-                ['FAA Charts & NAS', true, undefined],
-                ['NOAA SWPC Space', !!spaceWeather, undefined],
-                ['OurAirports DB', true, undefined],
+                ...Object.entries(feedHealth).map(([key,h])=>[key,h.ok,h.latencyMs]),['NOAA SWPC',!!spaceWeather,undefined],['FAA NAS',!!faaNas,undefined]
               ].map(([name, ok, ms]) => (
                 <div
                   key={String(name)}

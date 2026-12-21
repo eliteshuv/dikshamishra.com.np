@@ -26,7 +26,7 @@ interface LayersPanelProps {
 const MAP_STYLES: Array<{ id: MapStyleId; label: string; badge?: string }> = [
   { id: 'dark_radar', label: 'Dark Radar' },
   { id: 'satellite', label: 'Satellite Imagery' },
-  { id: 'light_aviation', label: 'Light Map' },
+  { id: 'light_aviation', label: 'Alpine' },
   { id: 'terrain', label: 'Topo Terrain' },
   { id: 'faa_ifr_high', label: 'FAA IFR High', badge: 'US CHART' },
   { id: 'faa_ifr_low', label: 'FAA IFR Low', badge: 'US CHART' },
@@ -51,7 +51,7 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-cyan-400" />
           <h3 className="text-xs font-extrabold tracking-wider text-white uppercase">
-            Weather, Clouds &amp; Charts
+            Map layers
           </h3>
         </div>
         <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
@@ -257,8 +257,9 @@ export function LayersPanel({ layers, onChange, onClose }: LayersPanelProps) {
             />
             <ToggleRow
               icon={Tag}
-              label="Highlight Military Fleet"
-              sub="Tactical orange markers for military ADS-B"
+              label="Color by altitude" sub="Low to high · green, blue, violet" active={!!layers.byHeight} accent="text-sky-400" onClick={()=>toggle('byHeight')} />
+            <ToggleRow icon={Tag} label="Highlight military aircraft"
+              sub="Show in amber"
               active={layers.highlightMilitary}
               accent="text-orange-400"
               onClick={() => toggle('highlightMilitary')}

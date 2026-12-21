@@ -126,7 +126,7 @@ export function FilterAlertPanel({
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-amber-400" />
           <h3 className="text-xs font-extrabold tracking-wider text-white uppercase">
-            Unlimited Filters &amp; Fleet Watch
+            Filters &amp; alerts
           </h3>
         </div>
         <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
@@ -174,11 +174,11 @@ export function FilterAlertPanel({
                 {[
                   ['all', 'All Skies'],
                   ['military', 'Military Only'],
-                  ['ladd', 'VIP / LADD Uncensored'],
+
                   ['heavies', 'Heavy & Widebody'],
                   ['fl400', 'FL400+ High Alt'],
                   ['heli', 'Helicopters'],
-                  ['emergency', 'Emergencies 7700'],
+                  ['emergency', 'Emergencies'],
                 ].map(([id, label]) => (
                   <button
                     key={id}
@@ -196,7 +196,7 @@ export function FilterAlertPanel({
               {(
                 [
                   ['militaryOnly', 'Military Only'],
-                  ['laddOnly', 'VIP / LADD Blocked'],
+
                   ['emergencyOnly', 'Emergencies Only'],
                   ['airborneOnly', 'Airborne Only'],
                   ['groundOnly', 'On Ground Only'],

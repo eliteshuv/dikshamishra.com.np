@@ -1,0 +1,5 @@
+name = "aether-f24"
+main = "server/worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false

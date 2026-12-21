@@ -45,7 +45,7 @@ export function CockpitHUD({ plane, detail, mode, onChangeMode }: CockpitHUDProp
           </div>
           <div className="mt-1 flex items-center gap-2 text-[10px] text-emerald-400/90">
             <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 ring-1 ring-emerald-400/30">
-              {plane.navModes?.length ? plane.navModes.slice(0, 3).join(' · ').toUpperCase() : 'AP · LNAV · VNAV'}
+              {plane.navModes?.length ? plane.navModes.slice(0, 3).join(' · ').toUpperCase() : 'Modes unavailable'}
             </span>
             {plane.mcpAlt !== null && (
               <span className="text-fuchsia-300">MCP {plane.mcpAlt.toLocaleString()} FT</span>

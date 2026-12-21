@@ -1,113 +1,128 @@
-import type {
-  Aircraft,
-  AircraftResponse,
-  Airport,
-  AirportDetailResponse,
-  FaaNasStatus,
-  FlightDetailResponse,
-  MetarData,
-  Navaid,
-  PointSounding,
-  RainViewerResponse,
-  SpaceWeatherData,
-  WeatherHazardsResponse,
-  WindGridData,
-} from '../types/aviation';
+import type { Aircraft, Airport, AirportDetailResponse, FlightDetailResponse, FlightEnrichment, TrailPoint, RouteEndpoint } from '../types/aviation';
+import { Catalog, normalizePlane, nearbyTraffic } from '../../server/catalog.mjs';
+import database from '../../server/data/aviation-db.json?url';
+import type { api as nodeApi } from './nodeApi';
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`API ${res.status}: ${url}`);
+const base = 'https://aether-f24.cinemawatch.workers.dev/';
+const catalog = new Catalog();
+let pending: Promise<void> | undefined;
+async function ready() {
+  return pending ??= fetch(database).then(r=>r.json()).then(d=>{
+    catalog.airports=d.airports;
+    catalog.navaids=d.navaids;
+    catalog.runwaysByIcao=new Map(Object.entries(d.runways));
+    catalog.airlinesByIcao=new Map(Object.entries(d.airlines));
+    catalog.airlinesByIcao.set('SWR',{name:'Swiss International Air Lines',iata:'LX',icao:'SWR'});
+    catalog.airlinesByIcao.set('ITY',{name:'ITA Airways',iata:'AZ',icao:'ITY'});
+    catalog.rebuildIndexes();
+  }).catch(err=>{pending=undefined; throw err});
+}
+async function json(path:string) {
+  const res = await fetch(path.startsWith('https:')?path:base+path,{signal:AbortSignal.timeout(9500)});
+  if(!res.ok) throw Error('Feed unavailable');
   return res.json();
 }
+const positions = new Map<string,TrailPoint[]>();
+let latest:Aircraft[]=[];
+async function feed(path:string) {
+  const [r]=await Promise.all([fetch(base+path,{signal:AbortSignal.timeout(12500)}),ready()]);
+  if(!r.ok) throw Error('Traffic unavailable');
+  const source=r.headers.get('X-Feed') || 'ADS-B';
+  const data=await r.json();
+  const ts=data.now<1e12 ? data.now*1000 : data.now;
+  if(!Number.isFinite(ts)||Date.now()-ts>120000) throw Error('Expired sample');
+  const items:Aircraft[]=[];
+  for(const record of data.ac??data.aircraft){
+    if(record.seen_pos>90 || record.category?.startsWith('C') || (record.dbFlags & 12)) continue;
+    const p=normalizePlane(catalog,record) as Aircraft|null;
+    if(!p || !/^[a-f0-9]{6}$/.test(p.hex)) continue;
+    p.ts=ts;
+    items.push(p);
+  }
+  return {ts,items,source};
+}
 
-export const api = {
-  getAircraft(params: {
-    lat: number;
-    lon: number;
-    dist?: number;
-    lamin?: number;
-    lomin?: number;
-    lamax?: number;
-    lomax?: number;
-    mode?: 'hybrid' | 'regional';
-  }) {
-    const q = new URLSearchParams();
-    q.set('lat', params.lat.toFixed(2));
-    q.set('lon', params.lon.toFixed(2));
-    if (params.dist) q.set('dist', String(Math.round(params.dist)));
-    if (params.lamin !== undefined) q.set('lamin', params.lamin.toFixed(2));
-    if (params.lomin !== undefined) q.set('lomin', params.lomin.toFixed(2));
-    if (params.lamax !== undefined) q.set('lamax', params.lamax.toFixed(2));
-    if (params.lomax !== undefined) q.set('lomax', params.lomax.toFixed(2));
-    if (params.mode) q.set('mode', params.mode);
-    return getJson<AircraftResponse>(`/api/aircraft?${q.toString()}`);
+export function trace(hex:string,until=Infinity){
+  return positions.get(hex)?.filter(p=>p[5]<=until) || [];
+}
+const details=new Map<string,FlightEnrichment>();
+type RawEndpoint={icao_code:string;iata_code:string;name:string;municipality:string;country_name:string;country_iso_name:string;latitude:number;longitude:number;elevation:number};
+function endpoint(a:RawEndpoint):RouteEndpoint {
+  return {icao:a.icao_code,iata:a.iata_code,name:a.name,city:a.municipality,country:a.country_name,countryIso:a.country_iso_name,lat:a.latitude,lon:a.longitude,elev:a.elevation};
+}
+export async function routeFor(p:Partial<Aircraft>): Promise<FlightEnrichment['route']> {
+  if(!p.callsign || !/^[A-Z]{3}[A-Z0-9]+$/.test(p.callsign)) return null;
+  const f=(await json('https://api.adsbdb.com/v0/callsign/'+p.callsign)).response?.flightroute;
+  if(!f?.origin || !f.destination) return null;
+  return {callsign:f.callsign,callsignIata:f.callsign_iata,airline:f.airline,origin:endpoint(f.origin),destination:endpoint(f.destination)};
+}
+export async function lookup(term:string){
+  const q=term.trim().toUpperCase();
+  if(!/^[A-Z0-9-]{3,8}$/.test(q))return [];
+  const kind=/^[A-F0-9]{6}$/.test(q)?'icao':q.includes('-')||/^N\d/.test(q)?'registration':'callsign';
+  const iata=q.slice(0,2);
+  const code=/^[A-Z0-9]{2}\d/.test(q) && kind==='callsign' ? Array.from(catalog.airlinesByIcao.values()).find(a=>a.iata===iata)?.icao : null;
+  return (await feed('lookup/'+kind+'/'+(code?code+q.slice(2):q))).items;
+}
+export const api:typeof nodeApi = {
+  async getAircraft({lat,lon,dist}){
+    const start=performance.now();
+    const center=[lat,lon].map(n=>Math.round(n*2)/2).join('/');
+    const {items,ts,source}=await feed('area/'+center+'/'+dist);
+    latest=items;
+    for(const p of items){
+      const t=positions.get(p.hex) || [];
+      if((t.at(-1)?.[5]??0)<ts) t.push([p.lon,p.lat,p.altBaro??0,p.gs??0,p.vRate,ts]);
+      positions.set(p.hex,t.slice(-72));
+    }
+    for(const [key,t] of positions) if(t.at(-1)![5]<ts-1200000)positions.delete(key);
+    return {ts,aircraft:items,totalGlobal:items.length,returned:items.length,emergencies:items.filter(p=>p.isEmergency),militaryCount:items.filter(p=>p.isMilitary).length,laddCount:0,health:{[source]:{ok:true,updatedAt:ts,latencyMs:Math.round(performance.now()-start)}}};
   },
-
-  getFlightDetail(hex: string, plane?: Partial<Aircraft>) {
-    const q = new URLSearchParams();
-    if (plane?.callsign) q.set('callsign', plane.callsign);
-    if (plane?.typeCode) q.set('type', plane.typeCode);
-    if (plane?.lat !== undefined) q.set('lat', String(plane.lat));
-    if (plane?.lon !== undefined) q.set('lon', String(plane.lon));
-    return getJson<FlightDetailResponse>(`/api/flight/${encodeURIComponent(hex)}?${q.toString()}`);
+  async getFlightDetail(hex,plane):Promise<FlightDetailResponse>{
+    const p=plane || {};
+    const key=hex+':'+p.callsign;
+    let enrichment=details.get(key);
+    if(!enrichment){
+      const [photo,db,route]=await Promise.all([
+        json('photo/'+hex).catch(()=>null),
+        json('https://api.adsbdb.com/v0/aircraft/'+hex).catch(()=>null),
+        routeFor(p).catch(()=>null)
+      ]);
+      const a=db?.response?.aircraft;
+      const t=catalog.getTypeInfo(p.typeCode);
+      enrichment={photo,route,fetchedAt:Date.now(),aircraft:{
+        hex,registration:p.reg||a?.registration,icaoType:p.typeCode||a?.icao_type,model:p.model||a?.type,manufacturer:t?.mfr||a?.manufacturer,
+        owner:a?.registered_owner,ownerCountry:a?.registered_owner_country_name,ownerCountryIso:a?.registered_owner_country_iso_name,
+        wake:t?.wake,cruiseKt:t?.cruiseKt,ceilingFt:t?.ceilingFt,engines:t?.eng
+      }};
+      if(details.size>100) details.delete(details.keys().next().value!);
+      details.set(key,enrichment);
+    }
+    return {hex,live:latest.find(p=>p.hex===hex)||null,trail:trace(hex),enrichment};
   },
-
-  search(query: string) {
-    return getJson<{ flights: Aircraft[]; airports: Airport[] }>(
-      `/api/search?q=${encodeURIComponent(query)}`
-    );
+  async search(query){
+    await ready();
+    const q=query.toUpperCase();
+    return {flights:latest.filter(a=>[a.hex,a.callsign,a.reg,a.model,a.typeCode,a.airlineName].some(v=>v.toUpperCase().includes(q))).slice(0,8),airports:catalog.searchAirports(q,6) as Airport[]};
   },
-
-  getAirports(bbox: [number, number, number, number], zoom: number) {
-    const [lamin, lomin, lamax, lomax] = bbox;
-    return getJson<Airport[]>(
-      `/api/airports?lamin=${lamin.toFixed(2)}&lomin=${lomin.toFixed(2)}&lamax=${lamax.toFixed(2)}&lomax=${lomax.toFixed(2)}&zoom=${zoom.toFixed(1)}`
-    );
+  async getAirports(b,z){await ready();return catalog.getAirportsInBbox(...b,z)},
+  async getNavaids(b){await ready();return catalog.getNavaidsInBbox(...b)},
+  async getAirportDetail(code):Promise<AirportDetailResponse>{
+    await ready();
+    const airport=catalog.getAirport(code);
+    if(!airport)throw Error('Unknown airport');
+    const [wx,sounding,faa]=await Promise.all([json('station/'+airport.ident).catch(()=>null),api.getSounding(airport.lat,airport.lon).catch(()=>null),airport.country==='US'?api.getFaaNas().catch(()=>null):null]);
+    const traffic=nearbyTraffic(airport,latest,55);
+    const faaAlerts=faa?[...faa.closures.map(x=>({...x,type:'Closure'})),...faa.groundStops.map(x=>({...x,type:'Ground stop'})),...faa.groundDelays.map(x=>({...x,type:'Delay'}))].filter(x=>x.airport===airport.iata):[];
+    return {airport,runways:catalog.getRunways(airport.ident),metar:wx?.metars?.[0]||null,taf:wx?.tafs?.[0]||null,sounding,traffic,faaAlerts};
   },
-
-  getAirportDetail(code: string) {
-    return getJson<AirportDetailResponse>(`/api/airport/${encodeURIComponent(code)}`);
-  },
-
-  getNavaids(bbox: [number, number, number, number]) {
-    const [lamin, lomin, lamax, lomax] = bbox;
-    return getJson<Navaid[]>(
-      `/api/navaids?lamin=${lamin.toFixed(2)}&lomin=${lomin.toFixed(2)}&lamax=${lamax.toFixed(2)}&lomax=${lomax.toFixed(2)}`
-    );
-  },
-
-  getRainViewer() {
-    return getJson<RainViewerResponse>('/api/weather/radar');
-  },
-
-  getMetarsBbox(bbox: [number, number, number, number]) {
-    const [lamin, lomin, lamax, lomax] = bbox;
-    return getJson<MetarData[]>(
-      `/api/weather/metars?lamin=${lamin.toFixed(2)}&lomin=${lomin.toFixed(2)}&lamax=${lamax.toFixed(2)}&lomax=${lomax.toFixed(2)}`
-    );
-  },
-
-  getHazards() {
-    return getJson<WeatherHazardsResponse>('/api/weather/hazards');
-  },
-
-  getWindGrid(level: '10m' | '850' | '500' | '250') {
-    return getJson<WindGridData>(`/api/weather/wind-grid?level=${level}`);
-  },
-
-  getSounding(lat: number, lon: number) {
-    return getJson<PointSounding>(`/api/weather/sounding?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
-  },
-
-  getFaaNas() {
-    return getJson<FaaNasStatus>('/api/weather/faa-nas');
-  },
-
-  getSpaceWeather() {
-    return getJson<SpaceWeatherData>('/api/weather/space');
-  },
-
-  getHealth() {
-    return getJson<Record<string, unknown>>('/api/health');
-  },
+  getRainViewer:()=>json('rain'),
+  getMetarsBbox:b=>json('metars/'+b.map(x=>x.toFixed(1)).join('/')),
+  getHazards:()=>json('hazards'),
+  getWindGrid:l=>json('winds/'+l),
+  getSounding:(lat,lon)=>json('sounding/'+lat.toFixed(2)+'/'+lon.toFixed(2)),
+  getSpaceWeather:()=>json('space'),
+  getFaaNas:()=>json('faa'),
+  async getHealth(){return {ready:!!latest.length}}
 };
+

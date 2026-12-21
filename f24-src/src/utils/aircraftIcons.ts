@@ -283,7 +283,19 @@ function drawSilhouette(cat: AircraftCategory): ImageData {
   }
 
   ctx.restore();
-  return ctx.getImageData(0, 0, size, size);
+  // Encode signed edge distances so the MapLibre symbol halo remains sharp.
+  const image=ctx.getImageData(0,0,size,size);
+  const raw=image.data.slice();
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const index=(y*size+x)*4+3;
+    const inside=raw[index]>=128;
+    let edge=64;
+    for(let j=Math.max(0,y-8);j<=Math.min(size-1,y+8);j++)for(let i=Math.max(0,x-8);i<=Math.min(size-1,x+8);i++){
+      if((raw[(j*size+i)*4+3]>=128)!==inside)edge=Math.min(edge,(x-i)**2+(y-j)**2);
+    }
+    image.data[index]=191+(inside?1:-1)*(Math.sqrt(edge)-0.5)*32;
+  }
+  return image;
 }
 
 function drawAirportPin(isMajor: boolean): ImageData {

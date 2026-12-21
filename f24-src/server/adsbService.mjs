@@ -2,93 +2,8 @@ import { dataStore, AIRCRAFT_TYPES } from './dataStore.mjs';
 
 const UA = { 'User-Agent': 'AetherRadar/1.0 (Open Aviation Telemetry)' };
 
-function inferCategory(t, emitterCat, isMil) {
-  if (t && AIRCRAFT_TYPES[t]) {
-    return AIRCRAFT_TYPES[t].cat;
-  }
-  if (isMil) return 'mil_heavy';
-  if (emitterCat) {
-    const c = emitterCat.toUpperCase();
-    if (c === 'A5') return 'heavy';
-    if (c === 'A4') return 'widebody';
-    if (c === 'A3') return 'narrowbody';
-    if (c === 'A2') return 'bizjet';
-    if (c === 'A1') return 'light';
-    if (c === 'A7') return 'heli';
-    if (c === 'B1' || c === 'B2' || c === 'B6') return 'drone';
-  }
-  return 'narrowbody';
-}
-
-function cleanCallsign(raw) {
-  const s = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
-  if (!s || /^0+$/.test(s)) return '';
-  return s;
-}
-
-function normalizeAdsbLol(a, flags = {}) {
-  if (typeof a.lat !== 'number' || typeof a.lon !== 'number') return null;
-  const hex = (a.hex || '').trim().toLowerCase().replace(/^~/, '');
-  if (!hex) return null;
-  const callsign = cleanCallsign(a.flight);
-  const typeCode = (a.t || '').trim().toUpperCase();
-  const isGround = a.alt_baro === 'ground' || a.alt_baro === 0;
-  const altBaro = typeof a.alt_baro === 'number' ? Math.round(a.alt_baro) : (isGround ? 0 : null);
-  const altGeom = typeof a.alt_geom === 'number' ? Math.round(a.alt_geom) : null;
-  const squawk = a.squawk ? String(a.squawk).padStart(4, '0') : '';
-  const isEmergency = ['7700', '7600', '7500'].includes(squawk) || (a.emergency && a.emergency !== 'none');
-  const isMilitary = Boolean(flags.isMilitary || (a.dbFlags && (a.dbFlags & 1)));
-  const isLadd = Boolean(flags.isLadd || (a.dbFlags && (a.dbFlags & 4)));
-  const isPia = Boolean(flags.isPia || (a.dbFlags && (a.dbFlags & 8)));
-  const airline = dataStore.getAirlineByCallsign(callsign);
-  const typeInfo = dataStore.getTypeInfo(typeCode);
-
-  return {
-    hex,
-    callsign,
-    reg: (a.r || '').trim().toUpperCase(),
-    typeCode,
-    model: typeInfo?.model || a.desc || '',
-    airlineName: airline?.name || '',
-    airlineIcao: airline?.icao || '',
-    lat: a.lat,
-    lon: a.lon,
-    altBaro,
-    altGeom,
-    onGround: isGround,
-    gs: typeof a.gs === 'number' ? Math.round(a.gs) : null,
-    ias: typeof a.ias === 'number' ? Math.round(a.ias) : null,
-    tas: typeof a.tas === 'number' ? Math.round(a.tas) : null,
-    mach: typeof a.mach === 'number' ? Number(a.mach.toFixed(3)) : null,
-    track: typeof a.track === 'number' ? Math.round(a.track * 10) / 10 : (typeof a.true_heading === 'number' ? a.true_heading : 0),
-    magHeading: typeof a.mag_heading === 'number' ? Math.round(a.mag_heading * 10) / 10 : null,
-    trueHeading: typeof a.true_heading === 'number' ? Math.round(a.true_heading * 10) / 10 : null,
-    roll: typeof a.roll === 'number' ? Math.round(a.roll * 10) / 10 : null,
-    vRate: typeof a.baro_rate === 'number' ? a.baro_rate : (typeof a.geom_rate === 'number' ? a.geom_rate : 0),
-    windDir: typeof a.wd === 'number' ? Math.round(a.wd) : null,
-    windSpeed: typeof a.ws === 'number' ? Math.round(a.ws) : null,
-    mcpAlt: typeof a.nav_altitude_mcp === 'number' ? a.nav_altitude_mcp : null,
-    navHeading: typeof a.nav_heading === 'number' ? Math.round(a.nav_heading) : null,
-    qnh: typeof a.nav_qnh === 'number' ? Math.round(a.nav_qnh * 10) / 10 : null,
-    navModes: Array.isArray(a.nav_modes) ? a.nav_modes : [],
-    squawk,
-    emergency: isEmergency ? (squawk || a.emergency || 'emergency') : '',
-    category: inferCategory(typeCode, a.category, isMilitary),
-    emitterCat: a.category || '',
-    wake: typeInfo?.wake || '',
-    rssi: typeof a.rssi === 'number' ? a.rssi : null,
-    source: a.type || 'adsb',
-    seenPos: typeof a.seen_pos === 'number' ? a.seen_pos : 0,
-    isMilitary,
-    isLadd,
-    isPia,
-    isEmergency,
-    originCountry: a.ownOp || '',
-    hasModeS: true,
-    ts: Date.now(),
-  };
-}
-
+import {normalizePlane, inferCategory, cleanCallsign, nearbyTraffic} from './catalog.mjs';
+const normalizeAdsbLol = normalizePlane.bind(null,dataStore);
 function normalizeOpenSky(s) {
   const lon = s[5];
   const lat = s[6];
@@ -515,66 +430,7 @@ class AdsbService {
       if (!all.has(k)) all.set(k, v);
     }
 
-    const toRad = (d) => (d * Math.PI) / 180;
-    const distNm = (lat1, lon1, lat2, lon2) => {
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 3440.065 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
-    const bearingTo = (lat1, lon1, lat2, lon2) => {
-      const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
-      const x =
-        Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-        Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
-      return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-    };
-
-    const arrivals = [];
-    const departures = [];
-
-    for (const p of all.values()) {
-      // Skip airport surface vehicles / beacons (category C1/C2/C3)
-      if (p.emitterCat && p.emitterCat.toUpperCase().startsWith('C')) continue;
-      const d = distNm(airport.lat, airport.lon, p.lat, p.lon);
-      if (d > radiusNm) continue;
-      if (p.altBaro !== null && p.altBaro > 26000 && d > 35) continue;
-
-      const brgToAp = bearingTo(p.lat, p.lon, airport.lat, airport.lon);
-      const trackDiff = Math.abs((((p.track || 0) - brgToAp + 540) % 360) - 180);
-      const etaMin = p.gs && p.gs > 40 ? Math.max(1, Math.round((d / p.gs) * 60)) : null;
-      const item = {
-        hex: p.hex,
-        callsign: p.callsign || p.reg || p.hex.toUpperCase(),
-        reg: p.reg,
-        typeCode: p.typeCode,
-        airlineName: p.airlineName,
-        altBaro: p.altBaro,
-        gs: p.gs,
-        vRate: p.vRate,
-        onGround: p.onGround,
-        distNm: Math.round(d * 10) / 10,
-        etaMin,
-        lat: p.lat,
-        lon: p.lon,
-      };
-
-      if (p.onGround && d < 6) {
-        departures.push({ ...item, status: 'ON GROUND / TAXI' });
-      } else if (trackDiff < 62 && (p.vRate <= 200 || d < 22)) {
-        arrivals.push({ ...item, status: d < 12 ? 'FINAL APPROACH' : 'APPROACHING' });
-      } else if (trackDiff > 110 && (p.vRate >= -200 || d < 25)) {
-        departures.push({ ...item, status: p.vRate > 350 ? 'CLIMBING' : 'DEPARTED' });
-      }
-    }
-
-    arrivals.sort((a, b) => a.distNm - b.distNm);
-    departures.sort((a, b) => a.distNm - b.distNm);
-    return {
-      arrivals: arrivals.slice(0, 25),
-      departures: departures.slice(0, 25),
-    };
+    return nearbyTraffic(airport,all,radiusNm);
   }
 }
-
 export const adsbService = new AdsbService();

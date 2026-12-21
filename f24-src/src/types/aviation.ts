@@ -326,6 +326,7 @@ export interface LayerState {
     reg: boolean;
   };
   highlightMilitary: boolean;
+  byHeight?: boolean;
 }
 
 export interface FilterState {
