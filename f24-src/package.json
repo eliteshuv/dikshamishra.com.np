@@ -1,0 +1,33 @@
+{
+  "name": "aether-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aether Radar — Global Live Aviation Intelligence & Atmospheric Command (Open-Source FR24 Business-Class Platform)",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"vite\"",
+    "server": "node server/index.mjs",
+    "web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.511.0",
+    "maplibre-gl": "^5.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.3"
+  }
+}
