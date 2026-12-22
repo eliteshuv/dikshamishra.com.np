@@ -1,6 +1,6 @@
-# Aether
+# Danfe
 
-[Open the radar](https://dikshamishra.com.np/) · [Visit Shuvam’s project lab](https://dikshamishra.com.np/lab/)
+[Open the radar](https://dikshamishra.com.np/)
 
 Run `npm ci` and `npm run dev` with Node 22 or later. Use localhost port 5173. Run `npm test` for data checks and `npm run build` for the production files. Preview with `npx vite preview --port 4173`.
 
@@ -17,3 +17,8 @@ The browser queries a Cloudflare Worker for regional positions and selected weat
 - The airport catalog uses [OurAirports](https://ourairports.com/data/) and [OpenFlights](https://openflights.org/data) data. OpenFlights data is available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The bundled database is provided under the same license.
 - Cartography includes OpenFreeMap, OpenStreetMap contributors, Mapzen elevation, Esri and FAA charts. Weather layers use RainViewer, Open-Meteo, NOAA, Iowa Environmental Mesonet, SSEC and NASA. Availability varies by region.
 - Bookmarks, saved views, alerts and map preferences stay in browser storage. Playback stays in memory. With WebGL unavailable the app switches to a smaller Leaflet feature set.
+## Danfe Club
+
+Build the separate Cloudflare app with `npm run club` in f24-src and deploy using `npx wrangler deploy --config club.toml`. The members database uses a SQLite Durable Object. Keep the existing Worker secrets outside source control. Do not rotate KEY without migrating account identifiers. The public radar uses the separate wrangler.toml configuration. Run all tests on Node 24 with `npm test`.
+
+FIR outlines come from the VATSpy Data Project, licensed under CC BY-SA 4.0 for simulation. See FIR-LICENSE.txt.

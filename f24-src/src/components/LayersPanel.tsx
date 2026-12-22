@@ -54,7 +54,7 @@ export function LayersPanel({ flat, layers, onChange, onClose }: LayersPanelProp
             This browser is using the lightweight map. Enable WebGL for 3D terrain and additional weather
             layers.
           </p>
-          {MAP_STYLES.filter((s) => ['satellite', 'dark_radar', 'terrain'].includes(s.id)).map((s) => (
+          {MAP_STYLES.filter((s) => ['light_aviation','satellite', 'dark_radar', 'terrain'].includes(s.id)).map((s) => (
             <button
               key={s.id}
               className="rowItem"
@@ -63,14 +63,14 @@ export function LayersPanel({ flat, layers, onChange, onClose }: LayersPanelProp
               {s.label}
             </button>
           ))}
-          {(['airports', 'labels'] as const).map((k) => (
+          {(['airports', 'airspace', 'labels'] as const).map((k) => (
             <label key={k} className="rowItem">
               <input
                 type="checkbox"
                 checked={layers[k]}
                 onChange={() => onChange((v) => ({ ...v, [k]: !v[k] }))}
               />
-              {k === 'airports' ? 'Airports' : 'Flight labels'}
+              {k === 'airports' ? 'Airports' : k==='airspace'?'Airspace · VATSpy simulation':'Flight labels'}
             </label>
           ))}
         </div>
@@ -274,9 +274,8 @@ export function LayersPanel({ flat, layers, onChange, onClose }: LayersPanelProp
             <Tag className="h-3.5 w-3.5 text-emerald-400" /> Navigation &amp; Radar Labels
           </div>
           <div className="space-y-1.5">
-            <ToggleRow
-              icon={Compass}
-              label="Global Airports"
+            <ToggleRow icon={Globe} label="Airspace boundaries" sub="FIR sectors · VATSpy simulation only" active={layers.airspace} accent="text-sky-400" onClick={()=>toggle('airspace')}/>
+            <ToggleRow icon={Compass} label="Global Airports"
               sub="Select an airport for runways and weather"
               active={layers.airports}
               accent="text-sky-400"

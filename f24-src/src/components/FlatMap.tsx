@@ -71,6 +71,13 @@ export const FlatMap = forwardRef<RadarMapHandle, RadarMapProps>(function FlatMa
     };
   }, []);
   useEffect(() => {
+    if(!props.layers.airspace)return
+    const map=current.current!, ctrl=new AbortController()
+    let lines:L.GeoJSON|undefined
+    fetch('/fir.geojson',{signal:ctrl.signal}).then(r=>r.json()).then(data=>{if(!ctrl.signal.aborted) lines=L.geoJSON(data,{interactive:false,style:{weight:2,fill:false,dashArray:'7 5',color:['dark_radar','satellite'].includes(props.layers.mapStyle)?'#a2edec':'#476590'}}).addTo(map)}).catch(()=>{})
+    return ()=>{ctrl.abort();lines?.remove()}
+  },[props.layers.airspace,props.layers.mapStyle])
+  useEffect(() => {
     if (!props.measureActive) {
       measure.current?.remove();
       measure.current = null;
@@ -127,7 +134,7 @@ export const FlatMap = forwardRef<RadarMapHandle, RadarMapProps>(function FlatMa
         for (const a of props.airports) {
           L.circleMarker([a.lat, a.lon], { radius: 6, color: '#277c83' })
             .addTo(markers)
-            .bindTooltip(a.ident)
+            .bindTooltip(a.iata||a.ident,{permanent:map.getZoom()>8,className:'apLabel'})
             .on('click', (e) => {
               L.DomEvent.stopPropagation(e);
               props.onSelectAirport(a);
@@ -157,7 +164,7 @@ export const FlatMap = forwardRef<RadarMapHandle, RadarMapProps>(function FlatMa
           p.category,
           sel ? '#ea632e' : dark ? '#ffe6aa' : '#163c3a',
           dark && !sel ? '#183330' : '#fff',
-          5,
+          5,p.typeCode,
         );
         const size = sel ? 46 : 33;
         const pin = L.marker([p.lat, p.lon], {

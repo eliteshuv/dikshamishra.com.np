@@ -582,7 +582,7 @@ const GlMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap(
           'icon-allow-overlap': true,
           'text-field': ['coalesce', ['get', 'iata'], ['get', 'ident']],
           'text-font': ['Noto Sans Bold'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 4, 9, 9, 11.5],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 4, 11, 9, 14],
           'text-offset': [0, 1.15],
           'text-anchor': 'top',
           'text-optional': true,
@@ -848,7 +848,12 @@ const GlMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap(
     const toggle = (id: string, on: boolean) => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
     };
-    map.setPaintProperty('bg-space', 'background-color', cockpitMode === 'off' ? '#e7ebe6' : '#a9c5ce');
+    const isDarkBase = ['dark_radar', 'satellite'].includes(layers.mapStyle);
+    map.setPaintProperty(
+      'bg-space',
+      'background-color',
+      cockpitMode !== 'off' ? '#6ea0b5' : isDarkBase ? '#0c1821' : '#e7ebe6',
+    );
     toggle('layer-route-arc', cockpitMode === 'off');
     toggle('layer-flight-trail', cockpitMode === 'off');
     toggle('wx-nexrad', layers.nexradUs);
@@ -862,6 +867,20 @@ const GlMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap(
     toggle('layer-gairmets-line', layers.gairmets);
     toggle('layer-pireps', layers.pireps);
     toggle('layer-metars', layers.metars);
+    if(layers.airspace&&!map.getSource('fir')){
+    map.addSource('fir',{type:'geojson',data:'/fir.geojson',attribution:'VATSpy · CC BY-SA 4.0'})
+    map.addLayer({id:'sectors',source:'fir',type:'line',paint:{'line-width':1.6,'line-dasharray':[5,2],'line-opacity':.83}},'layer-airports')
+    map.addLayer({id:'sectorText',source:'fir',type:'symbol',layout:{'symbol-placement':'line','symbol-spacing':430,'text-field':['get','id'],'text-font':['Noto Sans Bold'],'text-size':12,'text-offset':[0,-.8]},paint:{'text-halo-width':2}},'layer-airports')
+    }
+    const night=['dark_radar','satellite'].includes(layers.mapStyle)
+    if(map.getLayer('sectors')){
+    toggle('sectors',layers.airspace);toggle('sectorText',layers.airspace)
+    map.setPaintProperty('sectors','line-color',night?'#a2edec':'#476590')
+    map.setPaintProperty('sectorText','text-color',night?'#a2edec':'#234770')
+    map.setPaintProperty('sectorText','text-halo-color',night?'#071e30':'#fff')}
+    map.setPaintProperty('layer-airports','text-color',night?'#fffaf0':'#082f40')
+    map.setPaintProperty('layer-airports','text-halo-color',night?'#071e30':'#fff')
+    map.setPaintProperty('layer-airports','text-halo-width',2.3)
     toggle('layer-airports', layers.airports);
     toggle('layer-navaids', layers.navaids);
   }, [layers, mapReady, cockpitMode]);
@@ -1118,10 +1137,21 @@ const GlMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap(
           ctx.lineWidth = 1.6;
           ctx.stroke();
         }
-        const size = selected ? 39 : Math.max(15, Math.min(34, zoom * 3.5));
+        const size = selected ? 42 : Math.max(17, Math.min(36, zoom * 3.65));
+        // Subtle altitude shadow beneath airborne planes for 3D depth
+        if (!p.onGround && (p.altBaro ?? 0) > 500) {
+          const lift = Math.min(9, 2 + ((p.altBaro ?? 0) / 42000) * 7);
+          ctx.save();
+          ctx.translate(lift * 0.65, lift);
+          ctx.rotate(((p.track - bearing) * Math.PI) / 180);
+          ctx.scale(size / 66, size / 66);
+          ctx.globalAlpha = dark ? 0.28 : 0.16;
+          paintPlane(ctx, p.category, '#030a10', 'transparent', 0, p.typeCode);
+          ctx.restore();
+        }
         ctx.rotate(((p.track - bearing) * Math.PI) / 180);
         ctx.scale(size / 64, size / 64);
-        paintPlane(ctx, p.category, color, edge, selected ? 3 : 5);
+        paintPlane(ctx, p.category, color, edge, selected ? 2.6 : 4.2, p.typeCode);
         ctx.restore();
         if (curLayers.labels && !selected && zoom >= 5.5) {
           const lines = buildLabelText(p, curLayers.labelFields).split('\n');

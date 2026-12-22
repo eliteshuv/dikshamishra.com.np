@@ -111,7 +111,7 @@ export function BottomTimelineBar({
         .join(','),
     );
     const link = document.createElement('a');
-    link.download = 'aether-flights.csv';
+    link.download = 'danfe-flights.csv';
     link.href =
       'data:text/csv;charset=utf-8,' +
       encodeURIComponent(

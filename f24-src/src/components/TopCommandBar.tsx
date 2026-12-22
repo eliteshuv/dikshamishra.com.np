@@ -94,6 +94,9 @@ export function TopCommandBar({
   source,
   timestamp,
 }: Props) {
+  const [showTrial,invite]=useState(false)
+  useEffect(()=>{if(!localStorage.danfeInvite){const t=setTimeout(()=>invite(true),11000);return ()=>clearTimeout(t)}},[])
+  const dismissTrial=()=>{invite(false);localStorage.danfeInvite='seen'}
   const [now, time] = useState(Date.now());
   const [term, set] = useState('');
   const [open, focus] = useState(false);
@@ -190,17 +193,7 @@ export function TopCommandBar({
     <>
       {open && <button aria-label="Dismiss search" className="dismiss" onClick={close} />}
       <header className="mast">
-        <button
-          className="brand"
-          onClick={() => {
-            close();
-            fly(places[1]);
-          }}
-          title="Return to the Alps"
-        >
-          <img src="/aether.svg" alt="" />
-          <span>Aether</span>
-        </button>
+        <a className="brand" href="/" aria-label="Danfe live radar home" title="Live radar"><img src="/danfe.svg" alt=""/><span>Danfe</span></a>
         <div className="find">
           <Search size={18} />
           <input
@@ -277,7 +270,7 @@ export function TopCommandBar({
             </div>
           )}
         </div>
-        <div className="mastEnd">
+        <div className="mastEnd"><a className="join" href="https://danfe-club.cinemawatch.workers.dev/">Club ↗</a>
           <button
             className="live"
             aria-label={status + ' traffic, ' + count + ' in view'}
@@ -307,7 +300,7 @@ export function TopCommandBar({
             <Menu />
           </button>
         </div>
-      </header>
+      </header>{showTrial&&panel==='none'&&!open&&<section className="trialTip"><button aria-label="Dismiss trial" onClick={dismissTrial}>×</button><b>Try Danfe Exclusive Free</b><p>Unlock 3D Track Studio, Google Earth KML tours, climb analytics &amp; Pro Ops tools for 6 minutes — zero account needed.</p><a className="trialCta" href="https://danfe-club.cinemawatch.workers.dev/studio" onClick={dismissTrial}>Preview Track Studio →</a></section>}
       {panel === 'saved' && (
         <section className="sheet pop">
           <PanelTitle label="Saved" close={() => toggle('none')} />
@@ -363,15 +356,14 @@ export function TopCommandBar({
       )}
       {panel === 'menu' && (
         <section className="sheet pop">
-          <PanelTitle label="Aether" close={() => toggle('none')} />
+          <PanelTitle label="Danfe" close={() => toggle('none')} />
           <button className="rowItem" onClick={() => toggle('analytics')}>
             <ChartNoAxesColumn />
             Traffic statistics
           </button>
-          <a className="rowItem" href="/lab/">
-            <ArrowUpRight />
-            Shuvam’s 33-project lab
-          </a>
+          <label className="rowItem">Appearance<select style={{marginLeft:'auto',padding:6}} defaultValue={localStorage.danfeTheme||'system'} onChange={e=>{localStorage.danfeTheme=e.target.value;window.dispatchEvent(new Event('themechange'))}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          {['Sign in & membership','Plans & 1 TB Drive','3D Aircraft hangar','Track studio (KML/3D)','Briefing & METAR lab','Spotter gallery','Aviation news'].map((item,i)=><a className="rowItem" key={item} href={'https://danfe-club.cinemawatch.workers.dev/'+['account','plans','','studio','briefing','gallery','news'][i]}><ArrowUpRight/>{item}</a>)}
+          <p>Airspace · VATSpy Data Project · <a href="/FIR-LICENSE.txt">CC BY-SA 4.0</a>. Simulation boundaries only. Never use for navigation.</p>
           <h4>Data sources</h4>
           <p>
             {source} {timestamp ? ' · ' + new Date(timestamp).toISOString().slice(11, 19) + ' UTC' : ''}

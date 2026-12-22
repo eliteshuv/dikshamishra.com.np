@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import {
   AlertOctagon,
   Cloud,
@@ -190,7 +190,7 @@ export function AirportDrawer({
               </span>
             )}
           </div>
-          <h2 className="truncate text-xs font-semibold text-white">{airport.name}</h2>
+          <h2 className="airportName">{airport.name}</h2>
           <div className="mt-0.5 flex items-center gap-2 font-mono-tech text-[10px] text-slate-400">
             <span>{airport.municipality}, {airport.country}</span>
             <span>·</span>
@@ -248,6 +248,12 @@ export function AirportDrawer({
 
       {/* Tab Contents */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <AirportGuide
+          key={airport.ident}
+          {...airport}
+          tempC={typeof metar?.temp === 'number' ? metar.temp : sounding?.surface?.tempC ?? null}
+          altimHpa={typeof metar?.altim === 'number' ? metar.altim : sounding?.surface?.pressureHpa ?? null}
+        />
         {tab === 'weather' && (
           <>
             <p className="airportNote">Wind estimates are for illustration only. Check official sources for flight planning.</p>
@@ -427,6 +433,88 @@ function WxCell({ label, value, accent = 'text-slate-100' }: { label: string; va
     <div className="rounded-lg bg-slate-950/75 px-2 py-1.5 border border-slate-800/70">
       <div className="text-[9px] text-slate-400">{label}</div>
       <div className={`truncate text-[11px] font-bold ${accent}`}>{value}</div>
+    </div>
+  );
+}
+
+function AirportGuide({
+  name,
+  ident,
+  lat,
+  lon,
+  elev,
+  tempC,
+  altimHpa,
+}: {
+  name: string;
+  ident: string;
+  lat: number;
+  lon: number;
+  elev: number;
+  tempC: number | null;
+  altimHpa: number | null;
+}) {
+  const [info, show] = useState<any>();
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(
+      'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name.replaceAll(' ', '_')),
+      { signal: ctrl.signal },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((x) => {
+        if (
+          x?.type === 'standard' &&
+          (!x.coordinates || Math.abs(lat - x.coordinates.lat) + Math.abs(lon - x.coordinates.lon) < 0.25)
+        )
+          show(x);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [name]);
+
+  // Compute live Density Altitude (crucial for high-elevation fields like KTM / Lukla / Denver)
+  const pressureAlt = altimHpa ? elev + (1013.25 - altimHpa) * 30 : elev;
+  const isaTemp = 15 - (elev / 1000) * 1.98;
+  const densityAlt = tempC !== null ? Math.round(pressureAlt + 120 * (tempC - isaTemp)) : null;
+
+  return (
+    <div className="apGuide">
+      {info?.thumbnail && (
+        <a href={info.content_urls.desktop.page} target="_blank" rel="noreferrer">
+          <img alt={name} src={info.thumbnail.source} />
+        </a>
+      )}
+      <div className="apBadgeRow">
+        <span className="apBadge">
+          {lat.toFixed(3)}°, {lon.toFixed(3)}°
+        </span>
+        <span className="apBadge">ELEV {elev.toLocaleString()} ft</span>
+        {densityAlt !== null && <span className="apBadge">DA {densityAlt.toLocaleString()} ft</span>}
+      </div>
+      {info && <p>{info.extract.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.')}</p>}
+      <a
+        target="_blank"
+        rel="noreferrer"
+        href={
+          info?.content_urls.desktop.page ||
+          'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(name)
+        }
+      >
+        {info ? 'Wikipedia · history & photos ↗' : 'Airport history ↗'}
+      </a>{' '}
+      ·{' '}
+      <a target="_blank" rel="noreferrer" href={'https://ourairports.com/airports/' + ident + '/'}>
+        Field data ↗
+      </a>{' '}
+      ·{' '}
+      <a
+        target="_blank"
+        rel="noreferrer"
+        href={'https://danfe-club.cinemawatch.workers.dev/briefing?icao=' + encodeURIComponent(ident)}
+      >
+        METAR decoder ↗
+      </a>
     </div>
   );
 }

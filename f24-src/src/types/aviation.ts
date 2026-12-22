@@ -315,6 +315,7 @@ export interface LayerState {
   pireps: boolean;
   metars: boolean;
   dayNight: boolean;
+  airspace:boolean;
   airports: boolean;
   navaids: boolean;
   labels: boolean;

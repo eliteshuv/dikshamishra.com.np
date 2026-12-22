@@ -1,3 +1,4 @@
+import { kml, gpx, saveFile } from '../utils/kml.js';
 import { FlightArt } from './FlightArt';
 import { useState } from 'react';
 import { Mountain, MoveVertical, PlaneTakeoff, ChevronDown, Share2, Check, Box } from 'lucide-react';
@@ -221,6 +222,7 @@ export function FlightDrawer({
           <span>{model}</span>
           <b>{p.reg || a?.registration || p.hex.toUpperCase()}</b>
         </div>
+        <a className="airLink" href={'https://danfe-club.cinemawatch.workers.dev/aircraft/'+encodeURIComponent(p.typeCode||'')}>Explore aircraft in 3D ↗</a>
         <div className="journey">
           {route && progress ? (
             <>
@@ -307,20 +309,49 @@ export function FlightDrawer({
               Routes are inferred from callsigns. Remaining time uses direct distance and current ground
               speed. Positions may be delayed or estimated between updates.
             </p>
-            {detail && detail.trail.length > 1 && (
-              <a
-                download={flight + '-track.csv'}
-                href={
-                  'data:text/csv;charset=utf-8,' +
-                  encodeURIComponent(
-                    'longitude,latitude,altitude_ft,speed_kt,vertical_ft_min,unix_ms\n' +
-                      detail.trail.map((t) => t.join(',')).join('\n'),
-                  )
-                }
-              >
-                Download recorded track ↓
-              </a>
-            )}
+            {detail && detail.trail.length > 1 && (() => {
+              const sorted = detail.trail
+                .map((t) => [t[0], t[1], t[2], t[5]] as [number, number, number, number])
+                .sort((a, b) => a[3] - b[3]);
+              const openStudio = () => {
+                const payload = encodeURIComponent(
+                  btoa(JSON.stringify({ name: flight, points: sorted.slice(-160) })),
+                );
+                window.open(
+                  'https://danfe-club.cinemawatch.workers.dev/studio?appearance='+encodeURIComponent(localStorage.danfeTheme||'system')+'#track=' + payload,
+                  '_blank',
+                  'noopener',
+                );
+              };
+              return (
+                <div className="exportRow">
+                  <button
+                    className="exportBtn pro"
+                    onClick={() => saveFile(flight + '-3d-tour.kml', kml(sorted, flight + ' · ' + model))}
+                  >
+                    Google Earth 3D KML ↓
+                  </button>
+                  <button className="exportBtn" onClick={() => saveFile(flight + '.gpx', gpx(sorted, flight))}>
+                    GPX ↓
+                  </button>
+                  <button
+                    className="exportBtn"
+                    onClick={() =>
+                      saveFile(
+                        flight + '-track.csv',
+                        'longitude,latitude,altitude_ft,speed_kt,vertical_ft_min,unix_ms\n' +
+                          detail.trail.map((t) => t.join(',')).join('\n'),
+                      )
+                    }
+                  >
+                    CSV ↓
+                  </button>
+                  <button className="exportBtn" onClick={openStudio}>
+                    3D Track Studio ↗
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

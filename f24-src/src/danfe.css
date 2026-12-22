@@ -1,0 +1,363 @@
+.airportName {
+  font: 800 17px/1.25 Manrope, Inter, sans-serif;
+  color: #09252d;
+  margin: 6px 0 4px;
+  letter-spacing: -0.02em;
+}
+.apGuide,
+.trialTip {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.apGuide {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #f1f6f5;
+  border: 1px solid #d6e4e1;
+  color: #203b42;
+}
+.apGuide p {
+  margin: 6px 0;
+  color: #36535a;
+  font-size: 12.5px;
+}
+.apGuide img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.apBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.apBadge {
+  font: 700 10.5px/1 Inter, monospace;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #dff0ec;
+  color: #0e524a;
+}
+.airLink,
+.apGuide a,
+.trialTip a,
+.join {
+  color: #0f685d;
+  font-weight: 700;
+  font-size: 13px;
+}
+.join {
+  white-space: nowrap;
+  background: linear-gradient(135deg, #dff3ed, #ccece3);
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid #b4ddd2;
+  box-shadow: 0 2px 10px #0f685d1a;
+}
+.airLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 19px 2px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: #e9f5f2;
+}
+.airLink:hover {
+  background: #d5ece6;
+}
+.trialTip {
+  position: absolute;
+  top: calc(var(--head) + 14px);
+  right: 74px;
+  z-index: 26;
+  width: min(300px, 84vw);
+  padding: 18px 20px;
+  background: linear-gradient(145deg, #ffffff, #f2fbf8);
+  border: 1px solid #bde0d7;
+  box-shadow: 0 18px 42px #0924282b;
+  border-radius: 18px;
+}
+.trialTip button {
+  float: right;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.trialTip b {
+  display: block;
+  font: 800 15px Manrope, sans-serif;
+  color: #0c2b33;
+}
+.trialTip p {
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.trialCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0f6a5e, #158274);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 12.5px;
+  box-shadow: 0 6px 18px #0f6a5e35;
+}
+.apLabel {
+  color: #082931;
+  font-weight: 800;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff;
+}
+.exportRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #e5f3ef;
+  color: #0e5a51;
+  border: 1px solid #c5e2da;
+}
+.exportBtn:hover {
+  background: #d3ebe4;
+  transform: translateY(-1px);
+}
+.exportBtn.pro {
+  background: linear-gradient(135deg, #0f5650, #16756a);
+  color: #fff;
+  border-color: transparent;
+}
+
+@media (max-width: 1100px) {
+  .mastEnd time {
+    display: none;
+  }
+  .mast {
+    gap: 2vw;
+  }
+  .join {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .mastEnd .live,
+  .mastEnd button[title^='Saved'] {
+    display: none;
+  }
+  .trialTip {
+    right: 12px;
+  }
+}
+
+/* Complete, crisp high-contrast Dark Theme (zero washed-out white boxes) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #edf7f7;
+  --line: #29404b;
+  --brand: #79ddc6;
+  --muted: #9eb7c2;
+  --shadow: 0 12px 32px #02080f88;
+}
+[data-theme='dark'] :is(.mast, .app, .sheet, .glass-panel, .maplibregl-popup-content, .glass-panel .bg-white, .glass-panel [class*='bg-gradient']) {
+  background: rgba(14, 27, 36, 0.94);
+  backdrop-filter: blur(16px);
+  color: #edf7f7;
+  border-color: #29404b;
+}
+[data-theme='dark'] .trialTip {
+  background: linear-gradient(145deg, #132834, #0d1f29);
+  border-color: #2d5c62;
+  color: #edf7f7;
+}
+[data-theme='dark'] .trialTip b {
+  color: #f3fbfa;
+}
+[data-theme='dark'] .model {
+  background: #1a303c;
+  color: #edf7f7;
+  border-top: 1px solid #284250;
+  border-bottom: 1px solid #284250;
+}
+[data-theme='dark'] .model span {
+  color: #e6f4f4;
+}
+[data-theme='dark'] .model b {
+  color: #7ee3cf;
+}
+[data-theme='dark'] .name span {
+  background: #213a47;
+  color: #9be8d8;
+  border: 1px solid #305161;
+}
+[data-theme='dark'] .find kbd {
+  background: #172b36;
+  color: #a9c4cf;
+  border-color: #314d5c;
+}
+[data-theme='dark'] .track {
+  background: #2a4350;
+}
+[data-theme='dark'] .track svg {
+  background: #0e1b24;
+  color: #f28450;
+}
+[data-theme='dark'] .apGuide {
+  background: #172a36;
+  border-color: #284352;
+  color: #dfeff0;
+}
+[data-theme='dark'] .apGuide p {
+  color: #a9c2cc;
+}
+[data-theme='dark'] .apBadge {
+  background: #1c3a44;
+  color: #82e3cf;
+}
+[data-theme='dark'] .airLink,
+[data-theme='dark'] .exportBtn {
+  background: #1a3541;
+  color: #8ce5d3;
+  border-color: #2a4f5e;
+}
+[data-theme='dark'] .exportBtn.pro {
+  background: linear-gradient(135deg, #17786b, #1d9685);
+  color: #ffffff;
+}
+[data-theme='dark'] :is(.find, .tool:hover, .rail button:hover, .dock button:hover, .sheet button:hover, .rowItem:hover, .airmark, .more, .metrics, .chosen, .dock .chosen, .rail .chosen, .placeholder, .live, .notice, .noRoute, select, .join, .results button:hover, .actions button, .glass-panel input) {
+  background: #1c323f;
+  color: #edf7f7;
+  border-color: var(--line);
+}
+[data-theme='dark'] .actions .primary {
+  background: linear-gradient(135deg, #167a6c, #1e9685);
+  color: #ffffff;
+  border-color: transparent;
+}
+[data-theme='dark'] .actions .active {
+  background: #1f8a73;
+  color: #ffffff;
+}
+[data-theme='dark'] .join {
+  background: linear-gradient(135deg, #173b44, #1c4c53);
+  color: #93ebd8;
+  border-color: #2d666e;
+}
+[data-theme='dark'] :is(.airportName, .sheet h2, .sheet strong, .sheet b, .find input, .mast button, .sheet button, .glass-panel .text-white) {
+  color: #f5fafa;
+}
+[data-theme='dark'] .find input::placeholder {
+  color: #7fa0ae;
+}
+[data-theme='dark'] :is(.glass-panel [class*='text-sky'], .glass-panel [class*='text-emerald'], .airLink, .apGuide a, .trialTip a, .join, .sheet a) {
+  color: #86e6d3;
+}
+[data-theme='dark'] :is(.glass-panel, .dataMore) {
+  --color-white: #ffffff;
+  --color-slate-950: #0e1e29;
+  --color-slate-900: #162936;
+  --color-slate-800: #2a414f;
+  --color-slate-700: #46606e;
+  --color-slate-500: #9eb6c2;
+  --color-slate-400: #b1c8d3;
+  --color-slate-300: #cde1e8;
+  --color-slate-200: #d9ecf2;
+  --color-slate-100: #ffffff;
+  --color-sky-400: #76ded7;
+  --color-emerald-300: #72e5c0;
+}
+[data-theme='dark'] .brand img {
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 3px;
+  box-shadow: 0 0 14px #79ddc640;
+}
+[data-theme='dark'] .apLabel {
+  color: #f0faf9;
+  text-shadow: 0 1px 4px #041018, 0 0 8px #041018;
+}
+
+/* Signature smooth spring & ambient animations (shuvamsingh.com.np inspired) */
+@media (prefers-reduced-motion: no-preference) {
+  .trialTip,
+  .sheet:not(.dock, .tools),
+  .glass-panel {
+    animation: danfeReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dock {
+    animation: dockRise 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .brand img,
+  .join,
+  .tool,
+  .dock button,
+  .rail button,
+  .exportBtn,
+  .actions button {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s, box-shadow 0.25s;
+  }
+  .brand:hover img {
+    transform: rotate(-14deg) scale(1.08);
+  }
+  .join:hover,
+  .tool:hover,
+  .dock button:hover {
+    transform: translateY(-2px);
+  }
+  .live .green {
+    animation: radarPulse 2.2s ease-out infinite;
+  }
+  .flightHead .airmark svg {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .flightHead .airmark:hover svg {
+    transform: rotate(15deg) scale(1.1);
+  }
+  @keyframes danfeReveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes dockRise {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+  @keyframes radarPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(41, 150, 110, 0.55);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(41, 150, 110, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(41, 150, 110, 0);
+    }
+  }
+}
+
+.brand{color:inherit;text-decoration:none;display:flex;align-items:center}.flight .airLink{padding-inline:18px}

@@ -49,7 +49,7 @@ const DEFAULT_LAYERS: LayerState = {
   pireps: false,
   metars: false,
   dayNight: false,
-  airports: false,
+  airspace:false, airports:true,
   navaids: false,
   labels: false,
   labelFields: {
@@ -106,6 +106,17 @@ export default function App() {
     ...DEFAULT_LAYERS,
     ...loadJsonStorage('aether_layers', {}),
   }));
+  useEffect(()=>{
+  const media=matchMedia('(prefers-color-scheme: dark)')
+  const apply=(evt?:Event)=>{
+   const choice=localStorage.danfeTheme||'system'
+   const dark=choice==='system'?media.matches:choice==='dark'
+   document.documentElement.dataset.theme=dark?'dark':'light'
+   setLayers(prev=>evt?.type==='themechange'||['light_aviation','dark_radar'].includes(prev.mapStyle)?{...prev,mapStyle:dark?'dark_radar':'light_aviation'}:prev)
+  }
+  apply();media.addEventListener('change',apply);window.addEventListener('themechange',apply)
+  return ()=>{media.removeEventListener('change',apply);window.removeEventListener('themechange',apply)}
+  },[])
   useEffect(() => {
     if (cockpitMode === 'off')
       try {

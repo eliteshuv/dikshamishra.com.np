@@ -1,9 +1,9 @@
 {
-  "name": "aether-radar",
+  "name": "danfe",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Aether — regional flight tracking, weather and replay",
+  "description": "Danfe aviation radar",
   "scripts": {
     "dev": "vite",
     "server": "node server/index.mjs",
@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "dev:full": "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"vite\"",
-    "test": "node --test server/catalog.test.mjs"
+    "test": "node --test server/catalog.test.mjs server/club.test.mjs",
+    "club": "vite build --config vite.club.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -19,17 +20,22 @@
     "compression": "^1.8.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "jose": "^6.3.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^5.3.0",
+    "qrcode": "^1.5.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",
     "@types/leaflet": "^1.9.23",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.4.1",
     "concurrently": "^9.1.2",
     "prettier": "^3.10.3",
