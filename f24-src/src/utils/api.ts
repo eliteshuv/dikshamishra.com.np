@@ -63,7 +63,7 @@ async function feed(path: string) {
 
 let archive:Promise<{regions:{lat:number,lon:number,now:number,ac:Record<string,any>[]}[]}>|undefined
 export async function recorded(lat:number,lon:number,dist:number){
- archive??=json('/recorded.json').catch(e=>{archive=undefined;throw e})
+ archive??=fetch('/recorded.json').then(r=>r.json()).catch(e=>{archive=undefined;throw e})
  const [data]=await Promise.all([archive!,ready()])
  const near=(a:{lat:number,lon:number})=>Math.hypot((a.lat-lat)*60,(a.lon-lon)*60*Math.cos(lat*Math.PI/180))
  const region=data.regions.slice().sort((a,b)=>near(a)-near(b))[0]
