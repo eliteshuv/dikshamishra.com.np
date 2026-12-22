@@ -61,6 +61,18 @@ async function feed(path: string) {
   return { ts, items, source };
 }
 
+let archive:Promise<{regions:{lat:number,lon:number,now:number,ac:Record<string,any>[]}[]}>|undefined
+export async function recorded(lat:number,lon:number,dist:number){
+ archive??=json('/recorded.json').catch(e=>{archive=undefined;throw e})
+ const [data]=await Promise.all([archive!,ready()])
+ const near=(a:{lat:number,lon:number})=>Math.hypot((a.lat-lat)*60,(a.lon-lon)*60*Math.cos(lat*Math.PI/180))
+ const region=data.regions.slice().sort((a,b)=>near(a)-near(b))[0]
+ if(!region||near(region)>220)return null
+ const items=region.ac.filter(a=>near({lat:a.lat,lon:a.lon})<=dist).map(a=>normalizePlane(catalog,a) as Aircraft|null).filter((p):p is Aircraft=>!!p)
+ for(const p of items)p.ts=region.now
+ if(!items.length)return null
+ return {items,ts:region.now}
+}
 export function trace(hex: string, until = Infinity) {
   return positions.get(hex)?.filter((p) => p[5] <= until) || [];
 }

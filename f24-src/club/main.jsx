@@ -264,7 +264,7 @@ function Auth({ me, run }) {
                 ))}
             </div>
             <p>
-              New accounts receive a unique pre-assigned aviation callsign (customizable with Exclusive). All credentials are salted &amp; hashed end-to-end.
+              New accounts receive a unique pre-assigned aviation callsign (customizable with Exclusive). Email and Google use separate profiles. Save your recovery code for password resets.
             </p>
           </>
         )}
@@ -733,7 +733,7 @@ function Admin({ me, run, signout, tell }) {
     [q, search] = useState('');
   const reload = async () => set(await run('admin', {}, true));
   useEffect(() => {
-    reload();
+    reload();const timer=setInterval(()=>{if(!document.hidden)reload()},30000);return()=>clearInterval(timer)
   }, []);
   const update = async (a, b) => {
     if (await run(a, b, true)) reload();

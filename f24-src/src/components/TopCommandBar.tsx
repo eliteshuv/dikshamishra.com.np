@@ -364,7 +364,7 @@ export function TopCommandBar({
           <label className="rowItem">Appearance<select style={{marginLeft:'auto',padding:6}} defaultValue={localStorage.danfeTheme||'system'} onChange={e=>{localStorage.danfeTheme=e.target.value;window.dispatchEvent(new Event('themechange'))}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
           {['Sign in & membership','Plans & 1 TB Drive','3D Aircraft hangar','Track studio (KML/3D)','Briefing & METAR lab','Spotter gallery','Aviation news'].map((item,i)=><a className="rowItem" key={item} href={'https://danfe-club.cinemawatch.workers.dev/'+['account','plans','','studio','briefing','gallery','news'][i]}><ArrowUpRight/>{item}</a>)}
           <p>Airspace · VATSpy Data Project · <a href="/FIR-LICENSE.txt">CC BY-SA 4.0</a>. Simulation boundaries only. Never use for navigation.</p>
-          <h4>Data sources</h4>
+          <h4>Data sources</h4><p>When the live feed is unavailable, selected regions show timestamped <a href="/recorded.json" download>recorded aircraft</a> from adsb.lol under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. <a href="https://adsb.lol/" target="_blank" rel="noreferrer">Open provider map ↗</a></p>
           <p>
             {source} {timestamp ? ' · ' + new Date(timestamp).toISOString().slice(11, 19) + ' UTC' : ''}
             <br />

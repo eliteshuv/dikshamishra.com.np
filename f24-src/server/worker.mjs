@@ -8,40 +8,49 @@ const origins = new Set([
   'http://127.0.0.1:4173',
   'http://127.0.0.1:5173',
 ]);
-const headers = { 'User-Agent': 'AetherRadar/2.0 (+https://dikshamishra.com.np)' };
-async function upstream(url) {
-  const r = await fetch(url, { headers, signal: AbortSignal.timeout(5500) });
-  if (!r.ok || !r.headers.get('Content-Type')?.includes('json')) throw Error('Feed unavailable');
+const headers = { 'User-Agent': 'DanfeRadar/2.0 (+https://dikshamishra.com.np)' };
+const pauses=new Map()
+async function upstream(url,key) {
+  const host=new URL(url).hostname
+  if((pauses.get(host)||0)>Date.now())throw Error('Provider paused')
+  const r = await fetch(url, { headers:key?{...headers,'x-api-key':key}:headers, signal: AbortSignal.timeout(5500) });
+  if([403,429].includes(r.status)){
+    const wait=r.headers.get('Retry-After')
+    const until=wait&&/^\d+$/.test(wait)?Date.now()+Number(wait)*1000:Date.parse(wait||'')
+    pauses.set(host, Math.max(Date.now()+60000,until||Date.now()+300000))
+  }
+  if (!r.ok || !r.headers.get('Content-Type')?.includes('json')) throw Error('Upstream '+r.status);
   return r;
 }
 
 let lastFi = 0;
-async function traffic(path) {
+async function traffic(path,key) {
+  let primary='cooldown';
   if (Date.now() - lastFi > 1100) {
     lastFi = Date.now();
     try {
       const res = await upstream('https://opendata.adsb.fi/api/' + path);
       return new Response(res.body, { headers: { 'X-Feed': 'adsb.fi' } });
-    } catch {
-      /* Try the secondary network. */
+    } catch (e) {
+      primary=e.message;
     }
   }
   const alt = path
     .replace(/^v3\/lat\/(.+)\/lon\/(.+)\/dist\//, 'v2/point/$1/$2/')
     .replace('registration/', 'reg/');
-  const res = await upstream('https://api.adsb.lol/' + alt);
+  const res = await upstream('https://api.adsb.lol/' + alt,key).catch(e=>{throw new Error('Feeds: '+primary+' / '+e.message)});
   return new Response(res.body, { headers: { 'X-Feed': 'adsb.lol' } });
 }
 
-function resolve(path) {
+function resolve(path,key) {
   const [kind, a, b, c, d] = path.split('/');
   const lat = Number(a),
     lon = Number(b);
   const point = Math.abs(lat) <= 85 && Math.abs(lon) <= 180;
   if (kind === 'area' && point && [80, 160, 250].includes(+c))
-    return [12, () => traffic('v3/lat/' + lat + '/lon/' + lon + '/dist/' + Number(c))];
+    return [30, () => traffic('v3/lat/' + lat + '/lon/' + lon + '/dist/' + Number(c),key)];
   if (kind === 'lookup' && ['icao', 'callsign', 'registration'].includes(a) && /^[A-Z0-9-]{3,8}$/.test(b))
-    return [20, () => traffic('v2/' + a + '/' + b)];
+    return [20, () => traffic('v2/' + a + '/' + b,key)];
   if (kind === 'photo' && /^[a-f0-9]{6}$/.test(a))
     return [
       1800,
@@ -82,7 +91,7 @@ export default {
       'Access-Control-Expose-Headers': 'X-Feed',
       Vary: 'Origin',
     };
-    const route = resolve(path);
+    const route = resolve(path,env?.ADSB_LOL_KEY);
     if (!route) return new Response(null, { status: 404, headers: cors });
     const [ttl, load] = route;
     try {
@@ -98,8 +107,8 @@ export default {
       const out = new Response(res.body, res);
       for (const [key, val] of Object.entries(cors)) out.headers.set(key, val);
       return out;
-    } catch {
-      return Response.json({ error: 'Data temporarily unavailable' }, { status: 503, headers: cors });
+    } catch (e) {
+      return Response.json({ error: 'Data temporarily unavailable', status: e.message.match(/Upstream [0-9]{3}/g) || [e.name] }, { status: 503, headers: cors });
     }
   },
 };

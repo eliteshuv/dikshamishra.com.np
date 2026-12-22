@@ -1,7 +1,7 @@
 import { query, initial } from './utils/atlas';
 import { haversineNm } from './utils/geo';
 import { nearbyTraffic } from '../server/catalog.mjs';
-import { trace, routeFor, lookup } from './utils/api';
+import { recorded,trace, routeFor, lookup } from './utils/api';
 import type { Panel, View } from './components/TopCommandBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -174,6 +174,8 @@ export default function App() {
   const [dvrIdx, setDvrIdx] = useState<number | null>(null);
   const lastDvrRecordRef = useRef(0);
 
+  const [archived,setArchived]=useState(false)
+  const hadLive=useRef(false)
   const [failure, setFailure] = useState(false);
   const [stamp, setStamp] = useState(0);
   useEffect(() => {
@@ -198,6 +200,7 @@ export default function App() {
         dist: vp.zoom >= 9 ? 80 : vp.zoom >= 7.5 ? 160 : 250,
       });
       if (id !== request.current) return;
+      hadLive.current=true;setArchived(false)
       setRawAircraft(res.aircraft);
 
       setFeedHealth(res.health);
@@ -207,7 +210,7 @@ export default function App() {
         lastDvrRecordRef.current = res.ts;
         setDvrSnapshots((prev) => [...prev, { ts: res.ts, aircraft: res.aircraft }].slice(-40));
       }
-      if (first.current && Math.abs(vp.lat - initial.lat) < 0.15 && Math.abs(vp.lon - initial.lon) < 0.15) {
+      if (first.current && !lastSelected.current && Math.abs(vp.lat - initial.lat) < 0.15 && Math.abs(vp.lon - initial.lon) < 0.15) {
         const hex = query.get('flight');
         if (hex && /^[a-f0-9]{6}$/.test(hex)) {
           let p = res.aircraft.find((p) => p.hex === hex);
@@ -254,7 +257,16 @@ export default function App() {
         }
       }
     } catch {
-      if (id === request.current) setFailure(true);
+      if(id!==request.current)return
+      setFailure(true)
+      if(!hadLive.current){
+       const sample=await recorded(vp.lat,vp.lon,vp.zoom>=9?80:vp.zoom>=7.5?160:250).catch(()=>null)
+       if(id!==request.current)return
+       setRawAircraft(sample?.items||[])
+       setArchived(!!sample)
+       setStamp(sample?.ts||0)
+       setFeedHealth(sample?{'adsb.lol · recorded':{ok:false,updatedAt:sample.ts}}:{})
+      }
     }
   }, []);
   const cell = [
@@ -538,14 +550,14 @@ export default function App() {
   const toggle = (p: Panel) => setActivePanel((v) => (p === v ? 'none' : p));
   const alerts = useMemo(
     () =>
-      visible.filter((p) =>
+      archived ? [] : visible.filter((p) =>
         alertRules.some((r) => {
           if (!r.enabled || !r.value.trim() || r.kind === 'military_nearby') return false;
           const field = r.kind === 'type' ? p.typeCode : p[r.kind];
           return field.includes(r.value.trim().toUpperCase());
         }),
       ),
-    [visible, alertRules],
+    [visible, alertRules, archived],
   );
   const reset = () => {
     first.current = false;
@@ -702,7 +714,7 @@ export default function App() {
           saved={watchlistHexes}
           source={Object.keys(feedHealth)[0] || 'ADS-B'}
           timestamp={dvrIdx === null ? stamp : dvrSnapshots[dvrIdx]?.ts}
-          status={dvrIdx !== null ? 'Replay' : failure ? 'Delayed' : !stamp ? 'Connecting' : 'Live'}
+          status={dvrIdx !== null ? 'Replay' : archived ? 'Recorded' : failure ? 'Delayed' : !stamp ? 'Connecting' : 'Live'}
           remove={(h) => setWatchlistHexes((prev) => prev.filter((x) => x !== h))}
           planes={activeSourceAircraft}
           select={(p) => {
@@ -734,7 +746,7 @@ export default function App() {
             : dvrIdx !== null
               ? 'Playback · Return to live'
               : failure
-                ? stamp
+                ? archived ? 'Recorded · '+new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC · Retry live' : stamp
                   ? 'Feed delayed · Retry'
                   : 'Traffic unavailable · Retry'
                 : 'Regional feed · 250 nm radius · Zoom in'}

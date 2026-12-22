@@ -40,8 +40,8 @@ function readTrack(text) {
   if (text.trim().startsWith('<')) {
     const xml = new DOMParser().parseFromString(text, 'application/xml');
     return Array.from(xml.querySelectorAll('trkpt'), (p) => [
-      +p.getAttribute('lon'),
-      +p.getAttribute('lat'),
+      parseFloat(p.getAttribute('lon')),
+      parseFloat(p.getAttribute('lat')),
       parseFloat(p.querySelector('ele')?.textContent) / 0.3048,
       Date.parse(p.querySelector('time')?.textContent),
     ]);
@@ -80,7 +80,10 @@ function Track3DView({ points, index }) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
 
-    const lons = points.map((p) => p[0]),
+    const lons = []
+    let last=points[0][0]
+    for(const p of points){last+=((p[0]-last+540)%360+360)%360-180;lons.push(last)}
+    const
       lats = points.map((p) => p[1]),
       alts = points.map((p) => p[2]);
     const minLon = Math.min(...lons),
@@ -94,9 +97,9 @@ function Track3DView({ points, index }) {
     const scaleXZ = 18 / span;
 
     const vecs = points.map(
-      (p) =>
+      (p,j) =>
         new T.Vector3(
-          (p[0] - (minLon + maxLon) / 2) * scaleXZ,
+          (lons[j] - (minLon + maxLon) / 2) * scaleXZ,
           0.4 + ((p[2] - minAlt) / altSpan) * 7.5,
           -((p[1] - (minLat + maxLat) / 2) * scaleXZ),
         ),
@@ -175,6 +178,7 @@ function Track3DView({ points, index }) {
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
+      scene.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose?.()})
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -274,7 +278,7 @@ export function Studio({ me, run, tell }) {
           <b>
             {sampleKey!=='custom'?'Simulation · ':''}{trackName} · {points.length} fixes
           </b>
-          <span>DRAG TO ORBIT 3D PATH</span>
+          <span>DRAG TO ORBIT · HEIGHT EXAGGERATED</span>
         </div>
         <Track3DView points={points} index={i} />
         <svg viewBox="0 0 900 210" width="100%" aria-label="Altitude profile" style={{ marginTop: 12 }}>

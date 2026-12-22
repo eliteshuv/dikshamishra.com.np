@@ -1170,7 +1170,7 @@ const GlMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap(
       for (const p of list) {
         const selected = p.hex === selHex;
         if (!selected && (p.lat < bounds.getSouth() || p.lat > bounds.getNorth())) continue;
-        const elapsed = isDvrRef.current ? 0 : Math.min(20, Math.max(0, (epoch - p.ts) / 1000));
+        const elapsed = isDvrRef.current || epoch-p.ts>60000 ? 0 : Math.min(20, Math.max(0, (epoch - p.ts) / 1000));
         const coords: [number, number] = p.onGround
           ? [p.lon, p.lat]
           : extrapolatePosition(p.lat, p.lon, p.track, p.gs, elapsed);
