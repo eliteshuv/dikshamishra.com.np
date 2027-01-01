@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DriveVault Cloud LLM Studio — dikshamishra.com.np</title>
-  <meta name="description" content="Passcode-protected Qwen chat on Cloudflare Workers AI." />
+  <meta name="description" content="Qwen3.5 35B A3B Heretic v2 on AI Horde." />
   <link rel="icon" href="/llm/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/llm/style.css?v=1" />
 </head>
@@ -30,7 +30,7 @@
       <div class="sidebar-foot">
         <div class="vault-mini">
           <div class="vault-mini-top">
-            <span id="vaultMiniCount">Cloud allowance</span>
+            <span id="vaultMiniCount">Volunteer compute</span>
             <button id="vaultMiniBtn" class="btn btn-ghost" style="padding:3px 8px; font-size:11px;">Models</button>
           </div>
           <div id="vaultMiniSub" class="vault-mini-sub">Connecting…</div>
@@ -82,6 +82,9 @@
 
       <div class="composer-area">
         <div class="composer">
+          <label id="consentRow" style="display:block;font-size:13px;line-height:1.5;margin-bottom:8px;color:var(--text-2)">
+            <input type="checkbox" id="volunteerConsent" style="width:auto;vertical-align:middle"> I agree to send this chat to <a href="https://aihorde.net/privacy" target="_blank" rel="noopener" style="color:inherit">AI Horde volunteer workers</a>. Avoid sensitive information.
+          </label>
           <textarea id="promptInput" rows="1" placeholder="Message the model…"></textarea>
           <div class="composer-bar">
             <div class="composer-controls">
@@ -107,7 +110,7 @@
       </div>
       <div class="modal-body">
         <p style="margin:0; color:var(--text-2); font-size:13px;">
-          Enter your Studio passcode to use Qwen3.8 27B on Cloudflare. Chats stay in this page until you reload or close it.
+          Unlock Qwen3.5 35B A3B Heretic v2. Your passcode protects access to Studio. AI Horde volunteers can read your prompts and chat history. Do not share private information.
         </p>
         <div class="field">
           <label>Access Passcode</label>
@@ -151,7 +154,7 @@
         <div class="field">
           <label>Connection Mode</label>
           <select id="setMode">
-            <option value="bridge">Cloudflare / Drive runtime</option>
+            <option value="bridge">AI Horde / Drive runtime</option>
             <option value="direct">Direct / Local DriveVault Endpoint (e.g. http://127.0.0.1:8787)</option>
           </select>
         </div>
@@ -160,7 +163,7 @@
           <div class="field">
             <label for="setEngine">Cloud engine</label>
             <select id="setEngine">
-              <option value="hosted">Qwen3.8 27B · Cloudflare</option>
+              <option value="hosted">Qwen3.5 35B Heretic v2 · AI Horde</option>
               <option value="drive">Drive GGUF · Requires connected runtime</option>
             </select>
             <label>Cloudflare Worker Bridge URL</label>
@@ -190,7 +193,7 @@
           </div>
           <div class="field">
             <label>Max Output Tokens</label>
-            <input id="setMaxTokens" type="number" step="128" min="64" max="4096" />
+            <input id="setMaxTokens" type="number" step="64" min="64" max="1024" />
           </div>
         </div>
 
@@ -208,6 +211,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script type="module" src="/llm/app.js?v=4"></script>
+  <script type="module" src="/llm/app.js?v=5"></script>
 </body>
 </html>

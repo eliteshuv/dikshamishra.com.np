@@ -121,7 +121,7 @@ const state = {
       preset: "uncensored",
       customSystemPrompt: "",
       temperature: 0.7,
-      maxTokens: 2048,
+      maxTokens: 1024,
       thinking: false,
       theme: "dark",
     },
@@ -337,8 +337,8 @@ async function pollStatus(quiet = true) {
   }
 
   try {
-    const url = `${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/status`;
-    const r = await fetch(url, { headers: authHeaders(), signal: AbortSignal.timeout(5000) });
+    const url = `${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/status` + (hosted() ? "?engine=heretic" : "");
+    const r = await fetch(url, { headers: authHeaders(), signal: AbortSignal.timeout(9500) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     if (version !== statusVersion) return;
@@ -350,8 +350,8 @@ async function pollStatus(quiet = true) {
     };
     if (hosted()) {
       Object.assign(state.status, {
-        online: !!data.hosted_models?.length, active_model: data.hosted_models?.[0],
-        hardware: "Workers AI", accelerator: "Cloudflare", vram_total_mb: 0,
+        online: data.volunteer?.workers > 0, active_model: data.volunteer?.model,
+        hardware: "Volunteer network", accelerator: "AI Horde", vram_total_mb: 0,
         batch_chat: false, authorized: data.can_manage === true, auth_required: true
       });
     }
@@ -379,13 +379,15 @@ function renderStatusUI() {
   const colabLinks = document.querySelectorAll(".colab-launch-link");
 
   const direct = state.settings.mode === "direct";
+  $("consentRow").style.display = hosted() ? "block" : "none";
+  $("thinkingToggle").style.display = hosted() ? "none" : "";
   $("vaultBtn").style.display = direct || hosted() ? "none" : "";
   $("vaultMiniBtn").style.display = direct || hosted() ? "none" : "";
   colabLinks.forEach(a => a.style.display = direct || hosted() ? "none" : "");
   banner.querySelector("span").textContent = direct
     ? "Direct endpoint unavailable. Check the server and Settings. " + s.hardware
     : s.hardware === "Bridge unreachable" ? "Cannot reach the bridge. Check your connection and bridge URL."
-    : hosted() ? "Connecting to Cloudflare Workers AI…"
+    : hosted() ? (s.volunteer?.workers === 0 ? "Qwen Heretic is offline. Checking every 30 seconds. No other model will be used." : "Checking AI Horde for Qwen Heretic…")
     : "Cloud runtime in standby. Start an eligible runtime in Colab or choose a direct server in Settings.";
   const colabUrl = s.colab_url || DEFAULT_COLAB_URL;
   colabLinks.forEach((a) => { a.href = colabUrl; });
@@ -393,7 +395,7 @@ function renderStatusUI() {
   if (s.online) {
     pill.className = "status-pill online";
     pillTxt.textContent = direct ? "DIRECT ONLINE" : "CLOUD ONLINE";
-    modelChip.textContent = s.active_model || "No model loaded";
+    modelChip.textContent = hosted() ? "Qwen3.5 35B · Heretic v2" : s.active_model || "No model loaded";
     modelChip.style.display = "inline-flex";
     const vram = s.vram_total_mb
       ? `${(s.vram_used_mb / 1024).toFixed(1)} / ${(s.vram_total_mb / 1024).toFixed(1)} GB VRAM`
@@ -410,10 +412,8 @@ function renderStatusUI() {
   }
 
   if (hosted()) {
-    $("vaultMiniCount").textContent = s.authorized && s.remaining != null
-      ? Math.max(0, s.remaining).toLocaleString() + " / " + s.daily_cap.toLocaleString() + " neurons left"
-      : "Cloudflare Workers AI";
-    $("vaultMiniSub").textContent = "Studio budget · Resets at 00:00 UTC";
+    $("vaultMiniCount").textContent = "AI Horde · " + (s.volunteer?.workers ?? "…") + (s.volunteer?.workers === 1 ? " worker" : " workers");
+    $("vaultMiniSub").textContent = "Free queue · Replies may take several minutes";
     return;
   }
   // Sidebar vault mini card
@@ -500,7 +500,7 @@ function renderMessages() {
     box.innerHTML = `
       <div class="welcome">
         <h1>DriveVault Cloud LLM Studio</h1>
-        <p>${hosted() ? "Qwen3.8 27B runs on Cloudflare. Export your chat before reloading or closing the page." : state.settings.mode === "direct" ? "Messages go to your selected server. Chat history stays in this browser." : "Use models from your Google Drive vault on a connected cloud runtime."}</p>
+        <p>${hosted() ? "Qwen3.5 35B A3B Heretic v2 on volunteer hardware. The free queue can take several minutes. Export before closing this page." : state.settings.mode === "direct" ? "Messages go to your selected server. Chat history stays in this browser." : "Use models from your Google Drive vault on a connected cloud runtime."}</p>
         <div class="starter-grid">
           <div class="starter-card" data-starter="Explain Mixture-of-Experts (MoE) vs Dense LLMs like I'm an engineer, and why Qwen3.5-35B-A3B flies on a T4 GPU.">
             <b>⚡ MoE vs Dense Architecture</b>
@@ -545,7 +545,7 @@ function renderOneMessage(m, idx) {
   const bodyHtml = answer
     ? `<div class="md">${renderMarkdown(answer)}</div>`
     : m.streaming
-      ? `<div class="md" style="color:var(--muted)">Generating...</div>`
+      ? `<div class="md" style="color:var(--muted)">${hosted() ? "Waiting for a Qwen Heretic volunteer. Keep this tab open…" : "Generating..."}</div>`
       : `<div class="md" style="color:var(--muted)">(empty response)</div>`;
   const meta = m.meta ? `<div class="msg-meta">${esc(m.meta)}</div>` : "";
 
@@ -607,6 +607,16 @@ async function sendPrompt(overrideText = null) {
     $("authModal").classList.add("open");
     return;
   }
+  if (hosted() && !$("volunteerConsent").checked) {
+    toast("Review the volunteer privacy notice and check the box before sending.", 6000);
+    $("volunteerConsent").focus();
+    return;
+  }
+  if (hosted() && !state.status.online) {
+    toast("No available Qwen Heretic worker. Checking again…");
+    pollStatus();
+    return;
+  }
   if (state.settings.mode === "bridge" && state.status.online && !state.status.active_model) {
     toast("No model active. Check the model vault.");
     return;
@@ -646,10 +656,10 @@ async function sendPrompt(overrideText = null) {
     apiMessages.push({ role: "system", content: sysPrompt.trim() });
   }
   for (const m of chat.messages.slice(0, -1)) {
-    apiMessages.push({ role: m.role, content: m.content });
+    if (m.meta !== "Failed" && m.content) apiMessages.push({ role: m.role, content: m.content });
   }
 
-  const endpoint = hosted() ? state.settings.bridgeUrl.replace(/\/+$/, "") + "/api/hosted" :
+  const endpoint = hosted() ? state.settings.bridgeUrl.replace(/\/+$/, "") + "/api/heretic" :
     state.settings.mode === "bridge"
       ? `${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/chat`
       : `${state.settings.directUrl.replace(/\/+$/, "").replace(/\/v1$/, "")}/v1/chat/completions`;
@@ -664,6 +674,7 @@ async function sendPrompt(overrideText = null) {
     enable_thinking: Boolean(state.settings.thinking),
   };
 
+  if (hosted()) payload.volunteer_consent = $("volunteerConsent").checked;
   if (state.settings.mode === "direct" && !state.status.gateway) {
     delete payload.enable_thinking;
     if (state.settings.directUrl !== location.origin) delete payload.chat_template_kwargs;
@@ -735,10 +746,10 @@ async function sendPrompt(overrideText = null) {
             if (!line.startsWith("data:")) continue;
             const dataStr = line.slice(5).trim();
             if (!dataStr || dataStr === "[DONE]") continue;
-            try {
-              const obj = JSON.parse(dataStr);
-              onEvent(obj);
-            } catch {}
+            const obj = JSON.parse(dataStr);
+            if (obj.error) throw new Error(obj.error.message || "Generation failed");
+            if (obj.choices?.[0]?.finish_reason === "length") toast("Worker reached its token limit.");
+            onEvent(obj);
           }
 
           const now = performance.now();
@@ -1031,7 +1042,7 @@ function saveSettingsFromModal() {
   session.setItem("dv_direct_key", state.settings.directApiKey);
   state.settings.directModel = $("setDirectModel").value.trim();
   state.settings.temperature = Math.min(2, Math.max(0, Number($("setTemp").value || 0.7)));
-  state.settings.maxTokens = Math.min(4096, Math.max(64, Number($("setMaxTokens").value || 2048)));
+  state.settings.maxTokens = Math.min(1024, Math.max(64, Number($("setMaxTokens").value || 2048)));
   state.settings.customSystemPrompt = $("setCustomSys").value;
   saveSettings();
   $("settingsModal").classList.remove("open");
@@ -1067,6 +1078,7 @@ function closeMobileSidebar() {
 // ------------------------------------------------------------------
 function init() {
   if (!localStudio) {
+    $("setEngine").querySelector('[value="drive"]').remove();
     $("setMode").querySelector('[value="direct"]').remove();
     $("setMode").parentElement.style.display = "none";
     $("setBridgeUrl").style.display = "none";
@@ -1193,6 +1205,7 @@ function init() {
   $("setMode").addEventListener("change", toggleModeFields);
   $("saveSettingsBtn").addEventListener("click", saveSettingsFromModal);
   $("logoutBtn").addEventListener("click", () => {
+    if (!localStudio) return location.reload();
     state.token = "";
     prefs.removeItem(LS.token);
     $("settingsModal").classList.remove("open");
@@ -1217,7 +1230,7 @@ function init() {
   renderMessages();
   renderStatusUI();
   pollStatus(true);
-  setInterval(() => { if (!document.hidden && !hosted()) pollStatus(true); }, 10000);
+  setInterval(() => { if (!document.hidden && !state.streaming) pollStatus(true); }, 30000);
   window.addEventListener("online", () => pollStatus(true));
 }
 
