@@ -1,216 +1,72 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DriveVault Cloud LLM Studio — dikshamishra.com.np</title>
-  <meta name="description" content="Qwen3.5 35B A3B Heretic v2 on AI Horde." />
-  <link rel="icon" href="/llm/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/llm/style.css?v=1" />
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0c"><meta name="referrer" content="no-referrer">
+<title>Sentrinyx</title><link rel="icon" href="/llm/favicon.svg?v=6">
+<link rel="stylesheet" href="/llm/style.css?v=6"><script type="module" src="/llm/app.js?v=6"></script>
 </head>
 <body>
-  <div id="scrim" class="overlay-scrim"></div>
-  <div class="app">
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-head">
-        <div class="brand-row">
-          <div class="brand">
-            <span class="brand-mark">⚡</span>
-            <span>DriveVault LLM</span>
-          </div>
-          <button id="themeBtn" class="btn btn-ghost btn-icon" title="Toggle theme">☀️</button>
-        </div>
-        <button id="newChatBtn" class="btn btn-primary" style="width:100%;">+ New Chat</button>
-        <input id="chatSearch" class="sidebar-search" placeholder="Search conversations..." />
-      </div>
-
-      <div id="chatList" class="chat-list"></div>
-
-      <div class="sidebar-foot">
-        <div class="vault-mini">
-          <div class="vault-mini-top">
-            <span id="vaultMiniCount">Volunteer compute</span>
-            <button id="vaultMiniBtn" class="btn btn-ghost" style="padding:3px 8px; font-size:11px;">Models</button>
-          </div>
-          <div id="vaultMiniSub" class="vault-mini-sub">Connecting…</div>
-        </div>
-
-        <a class="btn btn-ghost colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener" style="width:100%; font-size:12.5px;">
-          🚀 Open Colab notebook
-        </a>
-
-        <div class="sublinks">
-          <a href="/radar/">✈ Radar</a>
-          <a href="/lab/">🧪 Project Lab</a>
-          <a href="/admin/">⚙ Admin</a>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <div class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="mobileMenuBtn" class="btn btn-ghost btn-icon mobile-menu-btn" title="Menu">☰</button>
-          <span id="statusPill" class="status-pill standby">
-            <span class="dot"></span>
-            <span id="statusText">STANDBY</span>
-          </span>
-          <span id="activeModelChip" class="chip" style="display:none;"></span>
-          <span id="hwChip" class="chip" style="display:none;"></span>
-        </div>
-        <div class="topbar-right">
-          <button id="vaultBtn" class="btn btn-ghost">🗄 5 TB Model Vault</button>
-          <button id="exportBtn" class="btn btn-ghost" title="Export chat as Markdown">⬇ Export</button>
-          <button id="settingsBtn" class="btn btn-ghost">⚙ Settings</button>
-        </div>
-      </header>
-
-      <div id="standbyBanner" class="standby-banner show">
-        <span>
-          <strong>Cloud LLM is in standby.</strong> Connect an eligible runtime or choose a direct server in Settings.
-        </span>
-        <a class="btn btn-primary colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener">
-          🚀 Open Colab Engine
-        </a>
-      </div>
-
-      <div id="messagesWrap" class="messages-wrap">
-        <div id="messages" class="messages"></div>
-      </div>
-
-      <div class="composer-area">
-        <div class="composer">
-          <label id="consentRow" style="display:block;font-size:13px;line-height:1.5;margin-bottom:8px;color:var(--text-2)">
-            <input type="checkbox" id="volunteerConsent" style="width:auto;vertical-align:middle"> I agree to send this chat to <a href="https://aihorde.net/privacy" target="_blank" rel="noopener" style="color:inherit">AI Horde volunteer workers</a>. Avoid sensitive information.
-          </label>
-          <textarea id="promptInput" rows="1" placeholder="Message the model…"></textarea>
-          <div class="composer-bar">
-            <div class="composer-controls">
-              <select id="presetSelect" class="mini-select" title="System Prompt Persona"></select>
-              <button id="thinkingToggle" class="toggle-chip" type="button" title="Toggle chain-of-thought reasoning">🧠 Thinking</button>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button id="stopBtn" class="btn btn-danger" style="display:none;" type="button">■ Stop</button>
-              <button id="sendBtn" class="btn btn-primary" type="button">Send ↵</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Passcode Unlock Modal -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal small">
-      <div class="modal-head">
-        <h2>🔒 Unlock Cloud LLM</h2>
-        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin:0; color:var(--text-2); font-size:13px;">
-          Unlock Qwen3.5 35B A3B Heretic v2. Your passcode protects access to Studio. AI Horde volunteers can read your prompts and chat history. Do not share private information.
-        </p>
-        <div class="field">
-          <label>Access Passcode</label>
-          <input id="passcodeInput" type="password" placeholder="Enter passcode..." autocomplete="current-password" />
-        </div>
-        <div id="authError" style="color:var(--danger); font-size:12.5px; min-height:16px;"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <button class="btn btn-ghost" onclick="document.getElementById('authModal').classList.remove('open'); document.getElementById('settingsBtn').click();">Settings</button>
-          <button id="unlockBtn" class="btn btn-primary">Unlock</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5 TB Model Vault Modal -->
-  <div id="vaultModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>🗄 5 TB Google Drive Model Vault</h2>
-        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="tabs-row">
-          <button class="tab-btn active" data-vault-tab="drive">Saved in 5 TB Drive</button>
-          <button class="tab-btn" data-vault-tab="catalog">Top Uncensored Catalog</button>
-          <button class="tab-btn" data-vault-tab="custom">Pull Any HF GGUF</button>
-        </div>
-        <div id="vaultBody" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>⚙ Engine &amp; Generation Settings</h2>
-        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="field">
-          <label>Connection Mode</label>
-          <select id="setMode">
-            <option value="bridge">AI Horde / Drive runtime</option>
-            <option value="direct">Direct / Local DriveVault Endpoint (e.g. http://127.0.0.1:8787)</option>
-          </select>
-        </div>
-
-        <div id="bridgeFields" style="display:flex; flex-direction:column; gap:10px;">
-          <div class="field">
-            <label for="setEngine">Cloud engine</label>
-            <select id="setEngine">
-              <option value="hosted">Qwen3.5 35B Heretic v2 · AI Horde</option>
-              <option value="drive">Drive GGUF · Requires connected runtime</option>
-            </select>
-            <label>Cloudflare Worker Bridge URL</label>
-            <input id="setBridgeUrl" />
-          </div>
-        </div>
-
-        <div id="directFields" style="display:none; flex-direction:column; gap:10px;">
-          <div class="field">
-            <label>Direct OpenAI / DriveVault Base URL</label>
-            <input id="setDirectUrl" placeholder="http://127.0.0.1:8787" />
-          </div>
-          <div class="field">
-            <label>API Key (X-API-Key / Bearer)</label>
-            <input id="setDirectKey" type="password" placeholder="Optional API key" />
-          </div>
-          <div class="field">
-            <label>Model ID</label>
-            <input id="setDirectModel" placeholder="Blank selects the first model" />
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-          <div class="field">
-            <label>Temperature (0.0 – 2.0)</label>
-            <input id="setTemp" type="number" step="0.05" min="0" max="2" />
-          </div>
-          <div class="field">
-            <label>Max Output Tokens</label>
-            <input id="setMaxTokens" type="number" step="64" min="64" max="1024" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Custom System Prompt (used when Persona = Custom Prompt)</label>
-          <textarea id="setCustomSys" rows="3" placeholder="Enter your custom system instructions..."></textarea>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <button id="logoutBtn" class="btn btn-danger">Lock / Clear Passcode</button>
-          <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
-  <script type="module" src="/llm/app.js?v=5"></script>
-</body>
-</html>
+<section id="gate">
+<form id="login">
+<img src="/llm/favicon.svg?v=6" width="51" alt=""><h1>Sentrinyx</h1>
+<p class="muted">Choose your workspace</p>
+<label for="profile">Profile</label>
+<select id="profile" name="username" autocomplete="username"><option value="admin">Admin</option><option value="guest">Guest · 5 minutes</option><option value="profile1">Profile 1</option><option value="profile2">Profile 2</option><option value="profile3">Profile 3</option></select>
+<div id="passwordBlock"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" required></div>
+<p id="trialNote" hidden>One five-minute trial per browser and network. A cookie and a keyed network identifier enforce this limit. Guest chats expire when you leave.</p>
+<button class="primary" id="enter">Continue</button>
+<div id="loginError" role="alert"></div>
+<small>AI Horde volunteers process messages and attached text. Keep confidential details out of chats. <a href="https://aihorde.net/privacy" target="_blank" rel="noopener">Privacy</a></small>
+</form></section>
+<div id="app" hidden>
+<aside id="sidebar" hidden>
+<div class="bar"><strong>History</strong><button id="closeSide" data-icon="close" title="Hide history"></button></div>
+<input id="search" placeholder="Search chats" aria-label="Search chats"><div id="threads"></div>
+<button id="logout" class="outline">Sign out</button>
+</aside><div id="shade" hidden></div>
+<main>
+<header>
+<button data-icon="side" id="toggleSide" title="Toggle history"></button>
+<button data-icon="edit" id="new" title="Start a chat"></button>
+<button id="modelBtn" aria-haspopup="dialog"><span id="modelName">Models</span><i data-icon="down"></i></button>
+<div class="space"></div><span id="timer" hidden></span>
+<button id="theme" data-icon="sun" title="Switch theme"></button>
+<button id="settings" data-icon="tune" title="Settings"></button>
+<button id="avatar" title="Switch profile"></button>
+</header>
+<div id="scroll"><div id="messages"></div></div>
+<section id="desk">
+<div id="intro"><img src="/llm/favicon.svg?v=6" width="54" alt=""><h1>Sentrinyx</h1></div>
+<form id="composer">
+<div id="files"></div>
+<textarea id="prompt" rows="2" placeholder="Ask anything…" aria-label="Message" maxlength="40000"></textarea>
+<div class="bar">
+<button type="button" id="attach" data-icon="plus" title="Attach text or code"></button>
+<input hidden type="file" id="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.jsx,.tsx,.py,.rs,.java,.cpp,.go,.sql,.yaml,.xml,.sh">
+<button type="button" id="mode" title="Choose a workspace mode">Chat</button>
+<div class="space"></div>
+<button id="send" class="primary" data-icon="up" title="Send"></button>
+<button type="button" id="stop" data-icon="stop" title="Stop" hidden></button>
+</div>
+</form>
+<div id="ideas"><button data-start="Review this code for bugs and explain how to fix them." data-icon="code">Review code</button><button data-start="Help me plan a project. Ask me about the goal and constraints first." data-icon="plan">Plan</button><button data-start="Help me draft " data-icon="edit">Write</button></div>
+</section>
+</main>
+</div>
+<dialog id="models"><div class="bar"><h2>Choose a model</h2><button data-close data-icon="close" title="Close"></button></div><div id="choices"></div><small>Modified models only. Volunteer availability and response times vary. Model names are self-reported.</small></dialog>
+<dialog id="prefs"><div class="bar"><h2>Settings</h2><button data-close data-icon="close" title="Close"></button></div>
+<div class="bar"><span id="identity"></span><button id="switch">Switch profile</button></div>
+<label for="tokens">Output tokens</label><select id="tokens"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select>
+<label for="instruction">Custom instructions</label><textarea id="instruction" maxlength="2000" placeholder="How should Sentrinyx respond?" rows="3"></textarea>
+<div class="actions"><button id="download" class="outline">Export chat</button><button id="nocaBtn" class="outline" hidden>NVIDIA NOCA</button></div>
+<small id="privacy"></small><div class="actions links"><a href="/radar/">Radar</a><a href="/lab/">Lab</a><a href="/admin/">Dispatch</a><a href="https://aihorde.net/privacy" target="_blank" rel="noopener">Privacy</a></div>
+</dialog>
+<dialog id="modes"><div class="bar"><h2>Mode</h2><button data-close data-icon="close" title="Close"></button></div><div id="modeList"></div></dialog>
+<dialog id="editor"><div class="bar"><h2>Code workspace</h2><button data-close data-icon="close" title="Close"></button></div>
+<textarea id="source" spellcheck="false" aria-label="Code editor"></textarea><iframe hidden id="preview" sandbox="" title="Static HTML preview"></iframe>
+<div class="actions"><button id="previewBtn">Preview HTML</button><button id="useCode">Attach edits</button><button class="primary" id="saveCode">Download</button></div></dialog>
+<dialog id="noca"><div class="bar"><h2>NVIDIA NOCA</h2><button data-close data-icon="close" title="Close"></button></div>
+<p id="agentStatus"></p><textarea id="task" maxlength="3000" rows="4" placeholder="Task for your isolated cloud desktop" aria-label="Desktop task"></textarea>
+<div class="actions"><button id="refreshAgent">Refresh</button><button class="primary" id="runTask" disabled>Run task</button></div><pre id="result"></pre></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>
