@@ -1,16 +1,208 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Danfe — Live flight radar</title>
-    <meta name="description" content="Explore flights around the world with live ADS-B traffic, aircraft photos, airport weather, 3D views and session replay."/>
-    <link rel="icon" href="/danfe.svg"/>
-    <link rel="preconnect" href="https://tiles.openfreemap.org"/>
-    <link rel="preconnect" href="https://aether-f24.cinemawatch.workers.dev"/>
-    <script type="module" crossorigin src="/assets/index-DXW8affI.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/maplibre-QZoFxtAE.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-C_eDp3K-.css">
-  </head>
-  <body><div id="root"></div></body>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DriveVault Cloud LLM Studio — dikshamishra.com.np</title>
+  <meta name="description" content="Private Uncensored Cloud LLM Studio backed by 5 TB Google Drive and Google Colab GPU/CPU." />
+  <link rel="icon" href="/llm/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/llm/style.css?v=1" />
+</head>
+<body>
+  <div id="scrim" class="overlay-scrim"></div>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-mark">⚡</span>
+            <span>DriveVault LLM</span>
+          </div>
+          <button id="themeBtn" class="btn btn-ghost btn-icon" title="Toggle theme">☀️</button>
+        </div>
+        <button id="newChatBtn" class="btn btn-primary" style="width:100%;">+ New Chat</button>
+        <input id="chatSearch" class="sidebar-search" placeholder="Search conversations..." />
+      </div>
+
+      <div id="chatList" class="chat-list"></div>
+
+      <div class="sidebar-foot">
+        <div class="vault-mini">
+          <div class="vault-mini-top">
+            <span id="vaultMiniCount">5 TB Drive Ready</span>
+            <button id="vaultMiniBtn" class="btn btn-ghost" style="padding:3px 8px; font-size:11px;">Models</button>
+          </div>
+          <div id="vaultMiniSub" class="vault-mini-sub">Open Colab -> Run All to boot GPU</div>
+        </div>
+
+        <a class="btn btn-ghost colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener" style="width:100%; font-size:12.5px;">
+          🚀 Wake Cloud GPU (Colab)
+        </a>
+
+        <div class="sublinks">
+          <a href="/radar/">✈ Radar</a>
+          <a href="/lab/">🧪 Project Lab</a>
+          <a href="/admin/">⚙ Admin</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-ghost btn-icon mobile-menu-btn" title="Menu">☰</button>
+          <span id="statusPill" class="status-pill standby">
+            <span class="dot"></span>
+            <span id="statusText">STANDBY</span>
+          </span>
+          <span id="activeModelChip" class="chip" style="display:none;"></span>
+          <span id="hwChip" class="chip" style="display:none;"></span>
+        </div>
+        <div class="topbar-right">
+          <button id="vaultBtn" class="btn btn-ghost">🗄 5 TB Model Vault</button>
+          <button id="exportBtn" class="btn btn-ghost" title="Export chat as Markdown">⬇ Export</button>
+          <button id="settingsBtn" class="btn btn-ghost">⚙ Settings</button>
+        </div>
+      </header>
+
+      <div id="standbyBanner" class="standby-banner show">
+        <span>
+          <strong>Cloud LLM is in standby.</strong> Free Google Colab sleeps when closed — open your 1-click Colab notebook, select <strong>T4 GPU</strong> (or CPU), and press <code>Ctrl+F9</code>. This page connects automatically!
+        </span>
+        <a class="btn btn-primary colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener">
+          🚀 Open Colab Engine
+        </a>
+      </div>
+
+      <div id="messagesWrap" class="messages-wrap">
+        <div id="messages" class="messages"></div>
+      </div>
+
+      <div class="composer-area">
+        <div class="composer">
+          <textarea id="promptInput" rows="1" placeholder="Message your private DriveVault Cloud LLM... (Enter to send, Shift+Enter for newline)"></textarea>
+          <div class="composer-bar">
+            <div class="composer-controls">
+              <select id="presetSelect" class="mini-select" title="System Prompt Persona"></select>
+              <button id="thinkingToggle" class="toggle-chip" type="button" title="Toggle chain-of-thought reasoning">🧠 Thinking</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="stopBtn" class="btn btn-danger" style="display:none;" type="button">■ Stop</button>
+              <button id="sendBtn" class="btn btn-primary" type="button">Send ↵</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Passcode Unlock Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal small">
+      <div class="modal-head">
+        <h2>🔒 Unlock Cloud LLM</h2>
+        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; color:var(--text-2); font-size:13px;">
+          Enter your private access passcode to unlock your Colab GPU bridge. Saved automatically on this browser.
+        </p>
+        <div class="field">
+          <label>Access Passcode</label>
+          <input id="passcodeInput" type="password" placeholder="Enter passcode..." autocomplete="current-password" />
+        </div>
+        <div id="authError" style="color:var(--danger); font-size:12.5px; min-height:16px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <button class="btn btn-ghost" onclick="document.getElementById('authModal').classList.remove('open'); document.getElementById('settingsBtn').click();">Use Local / Direct URL</button>
+          <button id="unlockBtn" class="btn btn-primary">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 TB Model Vault Modal -->
+  <div id="vaultModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🗄 5 TB Google Drive Model Vault</h2>
+        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs-row">
+          <button class="tab-btn active" data-vault-tab="drive">Saved in 5 TB Drive</button>
+          <button class="tab-btn" data-vault-tab="catalog">Top Uncensored Catalog</button>
+          <button class="tab-btn" data-vault-tab="custom">Pull Any HF GGUF</button>
+        </div>
+        <div id="vaultBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙ Engine &amp; Generation Settings</h2>
+        <button class="btn btn-ghost btn-icon" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Connection Mode</label>
+          <select id="setMode">
+            <option value="bridge">Cloud Bridge (Auto-Connect to Google Colab GPU/CPU)</option>
+            <option value="direct">Direct / Local DriveVault Endpoint (e.g. http://127.0.0.1:8787)</option>
+          </select>
+        </div>
+
+        <div id="bridgeFields" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field">
+            <label>Cloudflare Worker Bridge URL</label>
+            <input id="setBridgeUrl" />
+          </div>
+        </div>
+
+        <div id="directFields" style="display:none; flex-direction:column; gap:10px;">
+          <div class="field">
+            <label>Direct OpenAI / DriveVault Base URL</label>
+            <input id="setDirectUrl" placeholder="http://127.0.0.1:8787" />
+          </div>
+          <div class="field">
+            <label>API Key (X-API-Key / Bearer)</label>
+            <input id="setDirectKey" type="password" placeholder="Optional API key" />
+          </div>
+          <div class="field">
+            <label>Model ID</label>
+            <input id="setDirectModel" placeholder="qwen3-1.7b" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="field">
+            <label>Temperature (0.0 – 2.0)</label>
+            <input id="setTemp" type="number" step="0.05" min="0" max="2" />
+          </div>
+          <div class="field">
+            <label>Max Output Tokens</label>
+            <input id="setMaxTokens" type="number" step="128" min="64" max="8192" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Custom System Prompt (used when Persona = Custom Prompt)</label>
+          <textarea id="setCustomSys" rows="3" placeholder="Enter your custom system instructions..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <button id="logoutBtn" class="btn btn-danger">Lock / Clear Passcode</button>
+          <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/llm/app.js?v=1"></script>
+</body>
 </html>
