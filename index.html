@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DriveVault Cloud LLM Studio — dikshamishra.com.np</title>
-  <meta name="description" content="Private Uncensored Cloud LLM Studio backed by 5 TB Google Drive and Google Colab GPU/CPU." />
+  <meta name="description" content="Passcode-protected Qwen chat on Cloudflare Workers AI." />
   <link rel="icon" href="/llm/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/llm/style.css?v=1" />
 </head>
@@ -30,14 +30,14 @@
       <div class="sidebar-foot">
         <div class="vault-mini">
           <div class="vault-mini-top">
-            <span id="vaultMiniCount">5 TB Drive Ready</span>
+            <span id="vaultMiniCount">Cloud allowance</span>
             <button id="vaultMiniBtn" class="btn btn-ghost" style="padding:3px 8px; font-size:11px;">Models</button>
           </div>
-          <div id="vaultMiniSub" class="vault-mini-sub">Open Colab -> Run All to boot GPU</div>
+          <div id="vaultMiniSub" class="vault-mini-sub">Connecting…</div>
         </div>
 
         <a class="btn btn-ghost colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener" style="width:100%; font-size:12.5px;">
-          🚀 Wake Cloud GPU (Colab)
+          🚀 Open Colab notebook
         </a>
 
         <div class="sublinks">
@@ -69,7 +69,7 @@
 
       <div id="standbyBanner" class="standby-banner show">
         <span>
-          <strong>Cloud LLM is in standby.</strong> Free Google Colab sleeps when closed — open your 1-click Colab notebook, select <strong>T4 GPU</strong> (or CPU), and press <code>Ctrl+F9</code>. This page connects automatically!
+          <strong>Cloud LLM is in standby.</strong> Connect an eligible runtime or choose a direct server in Settings.
         </span>
         <a class="btn btn-primary colab-launch-link" href="https://colab.research.google.com/drive/1H7UZ4gev6D1bfJwlpIT3X1xzbSgCuPi5" target="_blank" rel="noopener">
           🚀 Open Colab Engine
@@ -82,7 +82,7 @@
 
       <div class="composer-area">
         <div class="composer">
-          <textarea id="promptInput" rows="1" placeholder="Message your private DriveVault Cloud LLM... (Enter to send, Shift+Enter for newline)"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Message the model…"></textarea>
           <div class="composer-bar">
             <div class="composer-controls">
               <select id="presetSelect" class="mini-select" title="System Prompt Persona"></select>
@@ -107,7 +107,7 @@
       </div>
       <div class="modal-body">
         <p style="margin:0; color:var(--text-2); font-size:13px;">
-          Enter your private access passcode to unlock your Colab GPU bridge. Saved automatically on this browser.
+          Enter your Studio passcode to use Qwen3.8 27B on Cloudflare. Chats stay in this page until you reload or close it.
         </p>
         <div class="field">
           <label>Access Passcode</label>
@@ -115,7 +115,7 @@
         </div>
         <div id="authError" style="color:var(--danger); font-size:12.5px; min-height:16px;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <button class="btn btn-ghost" onclick="document.getElementById('authModal').classList.remove('open'); document.getElementById('settingsBtn').click();">Use Local / Direct URL</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('authModal').classList.remove('open'); document.getElementById('settingsBtn').click();">Settings</button>
           <button id="unlockBtn" class="btn btn-primary">Unlock</button>
         </div>
       </div>
@@ -151,13 +151,18 @@
         <div class="field">
           <label>Connection Mode</label>
           <select id="setMode">
-            <option value="bridge">Cloud Bridge (Auto-Connect to Google Colab GPU/CPU)</option>
+            <option value="bridge">Cloudflare / Drive runtime</option>
             <option value="direct">Direct / Local DriveVault Endpoint (e.g. http://127.0.0.1:8787)</option>
           </select>
         </div>
 
         <div id="bridgeFields" style="display:flex; flex-direction:column; gap:10px;">
           <div class="field">
+            <label for="setEngine">Cloud engine</label>
+            <select id="setEngine">
+              <option value="hosted">Qwen3.8 27B · Cloudflare</option>
+              <option value="drive">Drive GGUF · Requires connected runtime</option>
+            </select>
             <label>Cloudflare Worker Bridge URL</label>
             <input id="setBridgeUrl" />
           </div>
@@ -174,7 +179,7 @@
           </div>
           <div class="field">
             <label>Model ID</label>
-            <input id="setDirectModel" placeholder="qwen3-1.7b" />
+            <input id="setDirectModel" placeholder="Blank selects the first model" />
           </div>
         </div>
 
@@ -185,7 +190,7 @@
           </div>
           <div class="field">
             <label>Max Output Tokens</label>
-            <input id="setMaxTokens" type="number" step="128" min="64" max="8192" />
+            <input id="setMaxTokens" type="number" step="128" min="64" max="4096" />
           </div>
         </div>
 
@@ -203,6 +208,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script type="module" src="/llm/app.js?v=2"></script>
+  <script type="module" src="/llm/app.js?v=4"></script>
 </body>
 </html>

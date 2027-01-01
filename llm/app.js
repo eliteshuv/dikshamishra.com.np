@@ -3,8 +3,8 @@ const DEFAULT_COLAB_URL = "https://colab.research.google.com/drive/1H7UZ4gev6D1b
 
 const SYSTEM_PRESETS = {
   uncensored: {
-    label: "Uncensored Direct",
-    prompt: "You are a direct, unfiltered, highly capable AI assistant running privately on the user's own DriveVault Cloud LLM engine. Answer thoroughly, accurately, and concisely without unnecessary disclaimers or lecturing.",
+    label: "Direct answers",
+    prompt: "You are a direct, highly capable AI assistant. Answer thoroughly, accurately, and concisely without unnecessary disclaimers or lecturing.",
   },
   engineer: {
     label: "Senior Architect",
@@ -100,17 +100,24 @@ const LS = {
   settings: "dv_cloud_settings_v1",
 };
 
+const localStudio = location.origin === "http://127.0.0.1:18787";
+// No durable browser storage on the published site.
+const memory = new Map();
+const ephemeral = {getItem:k=>memory.get(k), setItem:(k,v)=>memory.set(k,v), removeItem:k=>memory.delete(k)};
+const prefs = localStudio ? window.localStorage : ephemeral;
+const session = localStudio ? window.sessionStorage : ephemeral;
 const state = {
   chats: loadJSON(LS.chats, []),
-  activeChatId: localStorage.getItem(LS.activeChat) || "",
-  token: localStorage.getItem(LS.token) || "",
+  activeChatId: prefs.getItem(LS.activeChat) || "",
+  token: prefs.getItem(LS.token) || "",
   settings: Object.assign(
     {
-      mode: "bridge", // "bridge" (Cloudflare Worker -> Colab) | "direct" (local DriveVault / custom OpenAI URL)
+      mode: localStudio ? "direct" : "bridge", // "bridge" (Cloudflare Worker -> Colab) | "direct" (local DriveVault / custom OpenAI URL)
+      engine: "hosted",
       bridgeUrl: DEFAULT_BRIDGE_URL,
-      directUrl: "http://127.0.0.1:8787",
+      directUrl: localStudio ? location.origin : "http://127.0.0.1:8787",
       directApiKey: "",
-      directModel: "qwen3-1.7b",
+      directModel: localStudio ? "" : "qwen3-1.7b",
       preset: "uncensored",
       customSystemPrompt: "",
       temperature: 0.7,
@@ -140,9 +147,11 @@ const state = {
   authPromptShown: false,
 };
 
+state.settings.directApiKey = session.getItem("dv_direct_key") || "";
+
 function loadJSON(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = prefs.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch {
     return fallback;
@@ -150,12 +159,12 @@ function loadJSON(key, fallback) {
 }
 
 function saveChats() {
-  localStorage.setItem(LS.chats, JSON.stringify(state.chats));
-  localStorage.setItem(LS.activeChat, state.activeChatId);
+  prefs.setItem(LS.chats, JSON.stringify(state.chats));
+  prefs.setItem(LS.activeChat, state.activeChatId);
 }
 
 function saveSettings() {
-  localStorage.setItem(LS.settings, JSON.stringify(state.settings));
+  prefs.setItem(LS.settings, JSON.stringify({...state.settings, directApiKey: ""}));
 }
 
 function $(id) {
@@ -255,6 +264,7 @@ function renderMarkdown(raw) {
   // Restore fenced code blocks
   text = text.replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => {
     const b = codeBlocks[Number(i)];
+    if (!b) return _;
     const safeCode = esc(b.code);
     return `<div class="code-wrap"><div class="code-head"><span>${esc(b.lang)}</span><button class="code-copy" data-copy="${encodeURIComponent(b.code)}">Copy</button></div><pre><code>${safeCode}</code></pre></div>`;
   });
@@ -287,25 +297,40 @@ function authHeaders(extra = {}) {
   return h;
 }
 
+function hosted() {
+  return state.settings.mode === "bridge" && state.settings.engine === "hosted";
+}
+
+let statusVersion = 0;
 async function pollStatus(quiet = true) {
+  const version = ++statusVersion;
   if (state.settings.mode === "direct") {
+    const base = state.settings.directUrl.replace(/\/+$/, "").replace(/\/v1$/, "");
     try {
-      const r = await fetch(`${state.settings.directUrl.replace(/\/+$/, "")}/v1/health`, {
-        headers: authHeaders(),
-      });
-      const ok = r.ok;
-      state.status = {
-        ...state.status,
-        online: ok,
-        auth_required: false,
-        authorized: true,
-        active_model: state.settings.directModel || "local-llm",
-        hardware: ok ? `Direct Endpoint (${state.settings.directUrl})` : "Direct endpoint offline",
-        accelerator: ok ? "Direct / Local" : "none",
-      };
-    } catch {
+      const options = {headers: authHeaders(), signal: AbortSignal.timeout(5000)};
+      const models = await fetch(base + "/v1/models", options);
+      let model = state.settings.directModel;
+      let gateway = false;
+      if (models.ok) {
+        const list = (await models.json()).data || [];
+        model ||= list[0]?.id;
+      } else if (models.status === 404) {
+        const r = await fetch(base + "/v1/llm/models", options);
+        if (!r.ok) throw new Error("DriveVault HTTP " + r.status);
+        const list = (await r.json()).models;
+        model ||= list[0]?.model_id;
+        if (!list.some(m => m.model_id === model)) throw new Error("Model missing from vault");
+        gateway = true;
+      } else throw new Error("Models HTTP " + models.status);
+      if (!model) throw new Error("No model available");
+      if (version !== statusVersion) return;
+      Object.assign(state.status, {online:true, authorized:true, auth_required:false,
+        active_model:model, gateway, hardware:new URL(base).host,
+        accelerator:gateway ? "DriveVault" : "Direct", vram_total_mb:0, drive_models:[]});
+    } catch (err) {
+      if (version !== statusVersion) return;
       state.status.online = false;
-      state.status.hardware = "Direct endpoint unreachable";
+      state.status.hardware = err.message;
     }
     renderStatusUI();
     return;
@@ -313,15 +338,23 @@ async function pollStatus(quiet = true) {
 
   try {
     const url = `${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/status`;
-    const r = await fetch(url, { headers: authHeaders() });
+    const r = await fetch(url, { headers: authHeaders(), signal: AbortSignal.timeout(5000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
+    if (version !== statusVersion) return;
     state.status = {
       ...state.status,
       ...data,
       catalog: (data.catalog && data.catalog.length) ? data.catalog : CURATED_FALLBACK,
       colab_url: data.colab_url || DEFAULT_COLAB_URL,
     };
+    if (hosted()) {
+      Object.assign(state.status, {
+        online: !!data.hosted_models?.length, active_model: data.hosted_models?.[0],
+        hardware: "Workers AI", accelerator: "Cloudflare", vram_total_mb: 0,
+        batch_chat: false, authorized: data.can_manage === true, auth_required: true
+      });
+    }
     renderStatusUI();
 
     if (state.status.auth_required && !state.status.authorized && !state.authPromptShown) {
@@ -329,6 +362,9 @@ async function pollStatus(quiet = true) {
       $("authModal").classList.add("open");
     }
   } catch (err) {
+    if (version !== statusVersion) return;
+    Object.assign(state.status, {online:false, authorized:false, hardware:"Bridge unreachable"});
+    renderStatusUI();
     if (!quiet) toast("Bridge status error: " + err.message);
   }
 }
@@ -342,13 +378,22 @@ function renderStatusUI() {
   const banner = $("standbyBanner");
   const colabLinks = document.querySelectorAll(".colab-launch-link");
 
+  const direct = state.settings.mode === "direct";
+  $("vaultBtn").style.display = direct || hosted() ? "none" : "";
+  $("vaultMiniBtn").style.display = direct || hosted() ? "none" : "";
+  colabLinks.forEach(a => a.style.display = direct || hosted() ? "none" : "");
+  banner.querySelector("span").textContent = direct
+    ? "Direct endpoint unavailable. Check the server and Settings. " + s.hardware
+    : s.hardware === "Bridge unreachable" ? "Cannot reach the bridge. Check your connection and bridge URL."
+    : hosted() ? "Connecting to Cloudflare Workers AI…"
+    : "Cloud runtime in standby. Start an eligible runtime in Colab or choose a direct server in Settings.";
   const colabUrl = s.colab_url || DEFAULT_COLAB_URL;
   colabLinks.forEach((a) => { a.href = colabUrl; });
 
   if (s.online) {
     pill.className = "status-pill online";
-    pillTxt.textContent = "CLOUD ONLINE";
-    modelChip.textContent = s.active_model || "Model Loaded";
+    pillTxt.textContent = direct ? "DIRECT ONLINE" : "CLOUD ONLINE";
+    modelChip.textContent = s.active_model || "No model loaded";
     modelChip.style.display = "inline-flex";
     const vram = s.vram_total_mb
       ? `${(s.vram_used_mb / 1024).toFixed(1)} / ${(s.vram_total_mb / 1024).toFixed(1)} GB VRAM`
@@ -364,14 +409,26 @@ function renderStatusUI() {
     banner.classList.add("show");
   }
 
+  if (hosted()) {
+    $("vaultMiniCount").textContent = s.authorized && s.remaining != null
+      ? Math.max(0, s.remaining).toLocaleString() + " / " + s.daily_cap.toLocaleString() + " neurons left"
+      : "Cloudflare Workers AI";
+    $("vaultMiniSub").textContent = "Studio budget · Resets at 00:00 UTC";
+    return;
+  }
   // Sidebar vault mini card
   const savedCount = (s.drive_models || []).length;
   $("vaultMiniCount").textContent = savedCount ? `${savedCount} model${savedCount > 1 ? "s" : ""} in 5 TB Drive` : "5 TB Drive Ready";
   $("vaultMiniSub").textContent = s.online
     ? `Active: ${s.active_model || "none"}`
-    : "Open Colab -> Run All to boot GPU";
+    : "Connect a runtime in website mode";
 
-  if ($("vaultModal").classList.contains("open")) {
+  if (direct) {
+    $("vaultMiniCount").textContent = "Direct connection";
+    $("vaultMiniSub").textContent = s.hardware;
+    return;
+  }
+  if ($("vaultModal").classList.contains("open") && state.vaultTab !== "custom") {
     renderVaultModalBody();
   }
 }
@@ -443,7 +500,7 @@ function renderMessages() {
     box.innerHTML = `
       <div class="welcome">
         <h1>DriveVault Cloud LLM Studio</h1>
-        <p>Your private uncensored AI powered by your <strong>5 TB Google Drive</strong> model vault and <strong>Google Colab T4 GPU / CPU</strong> — streaming directly to <code>dikshamishra.com.np</code>.</p>
+        <p>${hosted() ? "Qwen3.8 27B runs on Cloudflare. Export your chat before reloading or closing the page." : state.settings.mode === "direct" ? "Messages go to your selected server. Chat history stays in this browser." : "Use models from your Google Drive vault on a connected cloud runtime."}</p>
         <div class="starter-grid">
           <div class="starter-card" data-starter="Explain Mixture-of-Experts (MoE) vs Dense LLMs like I'm an engineer, and why Qwen3.5-35B-A3B flies on a T4 GPU.">
             <b>⚡ MoE vs Dense Architecture</b>
@@ -507,6 +564,39 @@ function scrollBottom() {
 // ------------------------------------------------------------------
 // Streaming SSE Chat Completion
 // ------------------------------------------------------------------
+// Keep job IDs in POST bodies. Offsets make retrying a lost batch safe.
+async function batchChat(payload, signal, onEvent) {
+  const base = state.settings.bridgeUrl.replace(/\/+$/, "");
+  const headers = authHeaders({"Content-Type": "application/json"});
+  async function post(path, data, abort) {
+    const response = await fetch(base + path, {method:"POST", headers, body:JSON.stringify(data), signal:abort});
+    if (response.status === 401) $("authModal").classList.add("open");
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.detail || body.error || "Runtime error");
+    return body;
+  }
+  const {job} = await post("/api/generate", payload, signal);
+  let offset = 0;
+  try {
+    while (true) {
+      let batch;
+      try {
+        batch = await post("/api/result", {job, offset}, signal);
+      } catch (err) {
+        if (signal.aborted || !(err instanceof TypeError)) throw err;
+        batch = await post("/api/result", {job, offset}, signal);
+      }
+      for (const event of batch.events) onEvent(event);
+      if (batch.error) throw new Error(batch.error);
+      if (batch.done) break;
+      offset = batch.offset;
+      await new Promise(resolve => setTimeout(resolve, 180));
+    }
+  } finally {
+    post("/api/result", {job, cancel:true}, AbortSignal.timeout(5000)).catch(() => {});
+  }
+}
+
 async function sendPrompt(overrideText = null) {
   if (state.streaming) return;
   const input = $("promptInput");
@@ -517,12 +607,23 @@ async function sendPrompt(overrideText = null) {
     $("authModal").classList.add("open");
     return;
   }
+  if (state.settings.mode === "bridge" && state.status.online && !state.status.active_model) {
+    toast("No model active. Check the model vault.");
+    return;
+  }
   if (!state.status.online) {
-    toast("Cloud engine is in standby — click 'Wake Cloud GPU (Colab)' and press Run All!");
+    toast(state.settings.mode === "direct" ? "Check your direct server in Settings." : "Cloud engine is in standby — enable WEBSITE_MODE on an eligible runtime.");
     return;
   }
 
   const chat = getActiveChat();
+  const destination = state.settings.mode === "bridge" ? state.settings.bridgeUrl + "/" + state.settings.engine : state.settings.directUrl;
+  if (chat.messages.length && chat.destination !== destination &&
+      !confirm("Send this chat history to " + destination + "? Cancel to keep it here and start a new chat.")) {
+    createChat();
+    return;
+  }
+  chat.destination = destination;
   if (!chat.messages.length) {
     chat.title = text.slice(0, 48) + (text.length > 48 ? "…" : "");
   }
@@ -548,21 +649,25 @@ async function sendPrompt(overrideText = null) {
     apiMessages.push({ role: m.role, content: m.content });
   }
 
-  const endpoint =
+  const endpoint = hosted() ? state.settings.bridgeUrl.replace(/\/+$/, "") + "/api/hosted" :
     state.settings.mode === "bridge"
       ? `${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/chat`
-      : `${state.settings.directUrl.replace(/\/+$/, "")}/v1/chat/completions`;
+      : `${state.settings.directUrl.replace(/\/+$/, "").replace(/\/v1$/, "")}/v1/chat/completions`;
 
   const payload = {
     model: state.status.active_model || state.settings.directModel || "active",
     messages: apiMessages,
     max_tokens: Number(state.settings.maxTokens || 2048),
     temperature: Number(state.settings.temperature ?? 0.7),
-    stream: state.settings.mode === "bridge",
+    stream: state.settings.mode === "bridge" || !state.status.gateway,
     chat_template_kwargs: { enable_thinking: Boolean(state.settings.thinking) },
     enable_thinking: Boolean(state.settings.thinking),
   };
 
+  if (state.settings.mode === "direct" && !state.status.gateway) {
+    delete payload.enable_thinking;
+    if (state.settings.directUrl !== location.origin) delete payload.chat_template_kwargs;
+  }
   state.streaming = true;
   state.abortCtrl = new AbortController();
   updateComposerButtons();
@@ -571,76 +676,89 @@ async function sendPrompt(overrideText = null) {
   let tokenChunks = 0;
 
   try {
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload),
-      signal: state.abortCtrl.signal,
-    });
-
-    if (resp.status === 401) {
-      $("authModal").classList.add("open");
-      throw new Error("Session locked — enter your access passcode.");
-    }
-    if (!resp.ok) {
-      let errText = `HTTP ${resp.status}`;
-      try {
-        const j = await resp.json();
-        errText = j.error || j.detail || errText;
-      } catch {}
-      throw new Error(errText);
-    }
-
-    const ct = resp.headers.get("content-type") || "";
-    if (ct.includes("text/event-stream") && resp.body) {
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = "";
-      let lastPaint = 0;
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() || "";
-
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line.startsWith("data:")) continue;
-          const dataStr = line.slice(5).trim();
-          if (!dataStr || dataStr === "[DONE]") continue;
-          try {
-            const obj = JSON.parse(dataStr);
-            const delta = obj.choices?.[0]?.delta || {};
-            if (delta.reasoning_content) {
-              assistantMsg.reasoning += delta.reasoning_content;
-              tokenChunks++;
-            }
-            if (delta.content) {
-              assistantMsg.content += delta.content;
-              tokenChunks++;
-            }
-            if (obj.timings?.predicted_per_second) {
-              assistantMsg._tps = obj.timings.predicted_per_second;
-            }
-          } catch {}
-        }
-
-        const now = performance.now();
-        if (now - lastPaint > 45) {
-          lastPaint = now;
-          patchLastAssistantMessage(assistantMsg, chat.messages.length - 1);
-        }
+    const onEvent = (obj) => {
+      const delta = obj.choices?.[0]?.delta || {};
+      if (delta.reasoning_content) {
+        assistantMsg.reasoning += delta.reasoning_content;
+        tokenChunks++;
       }
+      if (delta.content) {
+        assistantMsg.content += delta.content;
+        tokenChunks++;
+      }
+      if (obj.timings?.predicted_per_second) {
+        assistantMsg._tps = obj.timings.predicted_per_second;
+      }
+    };
+    if (state.settings.mode === "bridge" && state.status.batch_chat) {
+      await batchChat(payload, state.abortCtrl.signal, event => {
+        onEvent(event);
+        if (chat.id === state.activeChatId) patchLastAssistantMessage(assistantMsg, chat.messages.length - 1);
+      });
     } else {
-      const data = await resp.json();
-      const msg = data.choices?.[0]?.message || {};
-      assistantMsg.content = msg.content || "";
-      assistantMsg.reasoning = msg.reasoning_content || "";
-      assistantMsg._tps = data.drivevault?.tokens_per_sec || data.timings?.predicted_per_second || 0;
-    }
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload),
+        signal: state.abortCtrl.signal,
+      });
 
+      if (resp.status === 401 && state.settings.mode === "bridge") {
+        $("authModal").classList.add("open");
+        throw new Error("Session locked — enter your access passcode.");
+      }
+      if (!resp.ok) {
+        let errText = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          errText = j.error?.message || j.error || j.detail || errText;
+        } catch {}
+        throw new Error(errText);
+      }
+
+      const ct = resp.headers.get("content-type") || "";
+      if (ct.includes("text/event-stream") && resp.body) {
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        let lastPaint = 0;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith("data:")) continue;
+            const dataStr = line.slice(5).trim();
+            if (!dataStr || dataStr === "[DONE]") continue;
+            try {
+              const obj = JSON.parse(dataStr);
+              onEvent(obj);
+            } catch {}
+          }
+
+          const now = performance.now();
+          if (now - lastPaint > 45) {
+            lastPaint = now;
+            patchLastAssistantMessage(assistantMsg, chat.messages.length - 1);
+          }
+        }
+      } else {
+        const data = await resp.json();
+        tokenChunks = data.usage?.completion_tokens || 0;
+        if (data.choices?.[0]?.finish_reason === "length") toast("Output limit reached. Increase tokens in Settings.");
+        const msg = data.choices?.[0]?.message || {};
+        assistantMsg.content = msg.content || "";
+        assistantMsg.reasoning = msg.reasoning_content || "";
+        assistantMsg._tps = data.drivevault?.tokens_per_sec || data.timings?.predicted_per_second || 0;
+      }
+
+    }
+    if (!assistantMsg.content && !assistantMsg.reasoning) throw new Error("No answer received. Check the runtime and retry.");
     const elapsedSec = Math.max(0.05, (performance.now() - t0) / 1000);
     const tps = assistantMsg._tps
       ? Number(assistantMsg._tps).toFixed(1)
@@ -660,11 +778,14 @@ async function sendPrompt(overrideText = null) {
     state.abortCtrl = null;
     updateComposerButtons();
     saveChats();
+    if (hosted()) pollStatus();
     patchLastAssistantMessage(assistantMsg, chat.messages.length - 1);
   }
 }
 
 function patchLastAssistantMessage(msg, idx) {
+  const current = state.chats.find(c => c.id === state.activeChatId);
+  if (current?.messages[idx] !== msg) return;
   const existing = document.querySelector(`.msg[data-msg-idx="${idx}"]`);
   if (!existing) {
     renderMessages();
@@ -685,6 +806,11 @@ function updateComposerButtons() {
 // 5 TB Google Drive Model Vault Modal
 // ------------------------------------------------------------------
 function openVaultModal() {
+  if (state.settings.mode !== "bridge") return;
+  if (state.status.can_manage === false) {
+    $("authModal").classList.add("open");
+    return;
+  }
   $("vaultModal").classList.add("open");
   renderVaultModalBody();
   pollStatus(true);
@@ -698,15 +824,15 @@ function renderVaultModalBody() {
   const pullSt = s.pull_status;
 
   let pullBanner = "";
-  if (pullSt && pullSt.state === "downloading") {
-    pullBanner = `<div class="model-card" style="border-color:var(--accent)"><div><b>⏳ Downloading to your 5 TB Google Drive...</b><small>${esc(pullSt.repo)} / ${esc(pullSt.filename)}</small></div><span class="chip">In Progress</span></div>`;
+  if (pullSt && ["downloading", "loading"].includes(pullSt.state)) {
+    pullBanner = `<div class="model-card" style="border-color:var(--accent)"><div><b>Preparing model…</b><small>${esc(pullSt.repo)} / ${esc(pullSt.filename)}</small></div><span class="chip">In Progress</span></div>`;
   } else if (pullSt && pullSt.state === "error") {
-    pullBanner = `<div class="model-card" style="border-color:var(--danger)"><div><b>Last download error</b><small>${esc(pullSt.error || "")}</small></div></div>`;
+    pullBanner = `<div class="model-card" style="border-color:var(--danger)"><div><b>Model operation failed</b><small>${esc(pullSt.error || "")}</small></div></div>`;
   }
 
   if (state.vaultTab === "drive") {
     if (!s.online) {
-      body.innerHTML = `${pullBanner}<div style="color:var(--text-2); font-size:13.5px;">Cloud runtime is in standby. Click <b>Wake Cloud GPU (Colab)</b> to view and hot-switch models stored in your <code>MyDrive/DriveVaultDB/llm_models/</code> folder.</div>`;
+      body.innerHTML = `${pullBanner}<div style="color:var(--text-2); font-size:13.5px;">Cloud runtime is in standby. Enable <b>WEBSITE_MODE</b> on an eligible runtime to view and hot-switch models stored in your <code>MyDrive/DriveVaultDB/llm_models/</code> folder.</div>`;
       return;
     }
     if (!driveModels.length) {
@@ -785,7 +911,7 @@ function renderVaultModalBody() {
 
 async function switchModel(filename, name, repo = "") {
   try {
-    toast(`Loading ${name} on Cloud GPU (takes ~15–35s)...`, 8000);
+    toast(`Loading ${name} on the runtime...`, 8000);
     const r = await fetch(`${state.settings.bridgeUrl.replace(/\/+$/, "")}/api/models/switch`, {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
@@ -793,7 +919,8 @@ async function switchModel(filename, name, repo = "") {
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || d.detail || `HTTP ${r.status}`);
-    toast(`Switched active model to ${d.active_model} (${d.accelerator})`);
+    if (d.started) toast("Loading model. Follow progress in the vault.");
+    else toast(`Switched active model to ${d.active_model} (${d.accelerator})`);
     await pollStatus(true);
   } catch (err) {
     toast("Model switch failed: " + err.message, 6000);
@@ -853,7 +980,7 @@ async function submitPasscode() {
       return;
     }
     state.token = d.token;
-    localStorage.setItem(LS.token, d.token);
+    prefs.setItem(LS.token, d.token);
     $("passcodeInput").value = "";
     $("authModal").classList.remove("open");
     toast("Unlocked! Connected to DriveVault Cloud LLM.");
@@ -865,6 +992,7 @@ async function submitPasscode() {
 
 function openSettingsModal() {
   const st = state.settings;
+  $("setEngine").value = st.engine;
   $("setMode").value = st.mode;
   $("setBridgeUrl").value = st.bridgeUrl;
   $("setDirectUrl").value = st.directUrl;
@@ -884,16 +1012,31 @@ function toggleModeFields() {
 }
 
 function saveSettingsFromModal() {
+  if (state.streaming) return toast("Stop generation before changing the connection.");
+  state.settings.engine = $("setEngine").value;
+  const oldBridge = state.settings.bridgeUrl;
   state.settings.mode = $("setMode").value;
   state.settings.bridgeUrl = $("setBridgeUrl").value.trim() || DEFAULT_BRIDGE_URL;
+  if (oldBridge !== state.settings.bridgeUrl) {
+    state.token = "";
+    prefs.removeItem(LS.token);
+  }
+  state.authPromptShown = false;
+  state.status.online = false;
+  state.status.authorized = false;
+  if ($("setDirectUrl").value.trim() !== state.settings.directUrl &&
+      $("setDirectKey").value === state.settings.directApiKey) $("setDirectKey").value = "";
   state.settings.directUrl = $("setDirectUrl").value.trim() || "http://127.0.0.1:8787";
   state.settings.directApiKey = $("setDirectKey").value.trim();
-  state.settings.directModel = $("setDirectModel").value.trim() || "qwen3-1.7b";
+  session.setItem("dv_direct_key", state.settings.directApiKey);
+  state.settings.directModel = $("setDirectModel").value.trim();
   state.settings.temperature = Math.min(2, Math.max(0, Number($("setTemp").value || 0.7)));
-  state.settings.maxTokens = Math.min(8192, Math.max(64, Number($("setMaxTokens").value || 2048)));
+  state.settings.maxTokens = Math.min(4096, Math.max(64, Number($("setMaxTokens").value || 2048)));
   state.settings.customSystemPrompt = $("setCustomSys").value;
   saveSettings();
   $("settingsModal").classList.remove("open");
+  renderMessages();
+  renderStatusUI();
   toast("Settings saved.");
   pollStatus(false);
 }
@@ -923,6 +1066,13 @@ function closeMobileSidebar() {
 // Event Wiring & Bootstrap
 // ------------------------------------------------------------------
 function init() {
+  if (!localStudio) {
+    $("setMode").querySelector('[value="direct"]').remove();
+    $("setMode").parentElement.style.display = "none";
+    $("setBridgeUrl").style.display = "none";
+    $("setBridgeUrl").previousElementSibling.style.display = "none";
+  }
+  if (localStudio) document.querySelectorAll(".sublinks a").forEach(a => a.href = "https://dikshamishra.com.np" + a.pathname);
   applyTheme();
 
   // Preset selector
@@ -1039,13 +1189,18 @@ function init() {
   $("passcodeInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") submitPasscode();
   });
+  $("setDirectUrl").addEventListener("input", () => { $("setDirectKey").value = ""; });
   $("setMode").addEventListener("change", toggleModeFields);
   $("saveSettingsBtn").addEventListener("click", saveSettingsFromModal);
   $("logoutBtn").addEventListener("click", () => {
     state.token = "";
-    localStorage.removeItem(LS.token);
+    prefs.removeItem(LS.token);
     $("settingsModal").classList.remove("open");
-    toast("Access token cleared.");
+    state.settings.directApiKey = "";
+    session.removeItem("dv_direct_key");
+    state.status.authorized = false;
+    state.authPromptShown = false;
+    toast("Access credentials cleared.");
     pollStatus(true);
   });
 
@@ -1062,7 +1217,8 @@ function init() {
   renderMessages();
   renderStatusUI();
   pollStatus(true);
-  setInterval(() => pollStatus(true), 6000);
+  setInterval(() => { if (!document.hidden && !hosted()) pollStatus(true); }, 10000);
+  window.addEventListener("online", () => pollStatus(true));
 }
 
 init();
