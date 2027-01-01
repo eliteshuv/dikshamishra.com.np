@@ -137,6 +137,7 @@ const state = {
   streaming: false,
   abortCtrl: null,
   vaultTab: "drive",
+  authPromptShown: false,
 };
 
 function loadJSON(key, fallback) {
@@ -323,7 +324,8 @@ async function pollStatus(quiet = true) {
     };
     renderStatusUI();
 
-    if (state.status.auth_required && !state.status.authorized && !$("authModal").classList.contains("open")) {
+    if (state.status.auth_required && !state.status.authorized && !state.authPromptShown) {
+      state.authPromptShown = true;
       $("authModal").classList.add("open");
     }
   } catch (err) {
