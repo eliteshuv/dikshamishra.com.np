@@ -25,10 +25,45 @@ function notify(msg){
  const el=$("notice");el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>el.hidden=true,5500);
 }
-function logout(){controller?.abort();location.reload()}
+let leaving=false,renewal,colab="";
+const sessions=typeof BroadcastChannel==="function"?new BroadcastChannel("sx-profile"):null;
+if(sessions)sessions.onmessage=()=>{controller?.abort();location.reload()};
+async function sessionCall(path,data={}){
+ const res=await fetch(API+path,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
+ if(res.status===401&&path!=="login")return null;
+ const result=await res.json();
+ if(!res.ok)throw Error(result.error||"Could not connect");
+ return result;
+}
+async function logout(){
+ if(leaving)return;
+ leaving=true;controller?.abort();
+ try{
+   if(!guest())await sessionCall("logout");
+   sessions?.postMessage("signed out");
+   location.reload();
+ }catch{leaving=false;alert("Sign out failed. Reconnect and try again.")}
+}
+async function renew(){
+ if(guest()||leaving||!token||Date.now()<expiry-60000)return;
+ renewal??=sessionCall("resume").finally(()=>{renewal=null});
+ const next=await renewal;
+ if(!next||next.role!==role){location.reload();throw Error("Sign in again")}
+ token=next.token;expiry=Date.now()+next.ttl;
+}
+async function restore(){
+ $("enter").disabled=true;$("enter").textContent="Connecting…";
+ try{
+   const saved=await sessionCall("resume");
+   if(saved)openWorkspace(saved);
+ }catch{ $("loginError").textContent="Could not restore session. Refresh to retry." }
+ finally{$("enter").disabled=false;$("enter").textContent="Continue"}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)renew().catch(()=>{})});
 async function api(path,data={},stream=false){
+ await renew();
  const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","X-Access-Token":token},body:JSON.stringify(data),signal:stream?controller.signal:AbortSignal.timeout(30000)});
- if(r.status===401&&token){logout();throw Error("Session expired")}
+ if(r.status===401&&token){location.reload();throw Error("Session expired")}
  if(stream&&r.ok)return r;
  const result=await r.json().catch(()=>({error:"Service unavailable. Please retry."}));
  if(!r.ok||result.error)throw Error(result.error||"Request failed");
@@ -48,7 +83,13 @@ $("login").onsubmit=async e=>{
  e.preventDefault();$("enter").disabled=true;$("loginError").textContent="";
  const who=$("profile").value;
  try{
-   const login=await api("login",{role:who,password:who==="guest"?"":$("password").value,device:who==="guest"?device():undefined});
+   const login=await sessionCall("login",{remember:true,role:who,password:who==="guest"?"":$("password").value,device:who==="guest"?device():undefined});
+   sessions?.postMessage("profile changed");
+   openWorkspace(login);
+ }catch(err){$("loginError").textContent=err.message}
+ finally{$("enter").disabled=false}
+};
+async function openWorkspace(login){
    token=login.token;role=login.role;expiry=Date.now()+login.ttl;$("password").value="";
    $("gate").hidden=true;$("app").hidden=false;
    $("identity").textContent=role==="admin"?"Admin":guest()?"Guest":"Profile "+role.at(-1);
@@ -60,15 +101,14 @@ $("login").onsubmit=async e=>{
    $("timer").hidden=!guest();
    function tick(){
      const sec=Math.max(0,Math.ceil((expiry-Date.now())/1000));
+     if(!guest())return;
      if(!sec)return logout();
      if(guest())$("timer").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
    }
-   tick();setInterval(tick,1000);newChat();refresh();
+   if(guest()){tick();setInterval(tick,1000)}newChat();refresh();
    setInterval(()=>{if(!document.hidden&&!busy)refresh()},45000);
    if(!guest())try{threads=(await api("list")).threads;historyUI()}catch(err){notify(err.message)}
- }catch(err){$("loginError").textContent=err.message}
- finally{$("enter").disabled=false}
-};
+}
 function side(open){
  $("sidebar").hidden=!open;$("shade").hidden=!open;
  $("toggleSide").setAttribute("aria-expanded",String(open));
@@ -84,7 +124,7 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("di
 let pin="",manual=false,reading=false;
 const blurbs=[
  "Heretic v2 · Edited to reduce refusals. Best for creative projects, open-ended discussion and detailed explanations. Often queued.",
- "Abliterated · Qwen 9B distilled from DeepSeek Flash and edited to reduce refusals. Q6_K compressed weights. Good for reasoning and code. Requires the Drive runtime.",
+ "Abliterated · Qwen 9B distilled from DeepSeek Flash and edited to reduce refusals. Q6_K compressed weights. Good for reasoning and code. Website chat requires a connected runtime.",
  "Heretic · A large model with fewer refusals. Best for documents, analysis and longer code. Often has several workers.",
  "Compact chat for short answers and rewrites. Q4_K_M means four-bit compression when offered.",
  "Fast general chat for everyday questions, summaries and debugging. Precision unreported."
@@ -93,7 +133,7 @@ function best(){
  const active=cards.filter(m=>m.workers);
  const preferred=active.find(m=>m.id===pin);
  if(preferred)return preferred.id;
- const cost=m=>(m.eta||0)+130/(m.speed||1);
+ const cost=m=>(m.eta||0)+130/(m.speed||1)+2/Math.max(1,m.workers);
  return active.filter(m=>m.native&&!m.detail.includes("Unverified")).sort((a,b)=>cost(a)-cost(b))[0]?.id||active.find(m=>!m.detail.includes("Unverified"))?.id||"";
 }
 function modelUI(){
@@ -105,10 +145,17 @@ function modelUI(){
      if(m.detail.includes("Unverified")&&!confirm("This 4B worker is not marked trusted. Share only non-sensitive text. Continue?"))return;
      manual=true;selected=m.id;modelUI();$("models").close();
    },"choice"+(selected===m.id?" selected":""));
-   pick.disabled=!m.workers||busy;row.append(pick);
+   const notebook=i===1&&role==="admin"&&colab.startsWith("https://colab.research.google.com/drive/");
+   if(notebook&&!m.workers)pick.onclick=()=>info.click();
+   pick.disabled=(!m.workers&&!notebook)||busy;row.append(pick);
    const info=button("ⓘ",()=>{
      $("about").textContent=m.name+" · "+(m.workers?"Available":"Offline")+"\n"+blurbs[i]+
        (i===3?"\n"+m.detail:"")+(m.speed?"\nReported speed ≈ "+Math.round(m.speed)+" tokens/s":"");
+     if(notebook){
+       const link=node("a","Open DeepSeek in Colab ↗");
+       link.href=colab;link.target="_blank";link.rel="noopener noreferrer";
+       $("about").append(node("br"),link,node("small","Run all and chat in the notebook. Free Colab does not serve website chats."));
+     }
    },"detail");
    info.title="About "+m.name;info.setAttribute("aria-label",info.title);row.append(info);
    if(!guest()){
@@ -127,11 +174,13 @@ function modelUI(){
  });
  if(!cards.length)$("choices").append(node("p","Checking available models…"));
 }
-async function refresh(){
+let refreshing;
+function refresh(){return refreshing??=updateModels().finally(()=>{refreshing=null})}
+async function updateModels(){
  try{
    const data=await api("models");
    if(busy)return;
-   cards=data.models;pin=data.pin;
+   cards=data.models;pin=data.pin;colab=data.colab||"";
    if(!selected||(!manual&&!chat.messages.length))selected=best();
    modelUI();
  }catch(err){notify(err.message)}
@@ -153,15 +202,16 @@ function historyUI(){
    }));
    const del=button("×",async()=>{
      if(busy||!confirm("Delete this chat from your cloud history?"))return;
-     try{threads=(await api("delete",{id:t.id})).threads;if(chat.id===t.id)newChat();historyUI()}catch(err){notify(err.message)}
+     try{await writes;threads=(await api("delete",{id:t.id})).threads;if(chat.id===t.id)newChat();historyUI()}catch(err){notify(err.message)}
    });del.title="Delete chat";row.append(del);parent.append(row);
  }
  if(!parent.children.length)parent.append(node("small","No conversations here yet."));
 }
 $("search").oninput=historyUI;
-async function save(){
+let writes=Promise.resolve();
+async function save(doc){
  if(guest())return;
- try{threads=(await api("save",{id:chat.id,messages:chat.messages,model:selected})).threads;historyUI()}
+ try{threads=(await api("save",doc)).threads;historyUI()}
  catch(err){notify("Could not save. "+err.message)}
 }
 function clearInput(){
@@ -284,8 +334,35 @@ function render(){
 $("prompt").oninput=()=>{const p=$("prompt");p.style.height="auto";p.style.height=p.scrollHeight+"px"};
 $("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)$("composer").requestSubmit()}};
 $("stop").onclick=()=>controller?.abort();
+const FAST="koboldcpp/gemma-4-31B-it-heretic";
+const SMALL="koboldcpp/Qwen3-4B-Instruct-2507-Q4_K_M";
+const ALT="koboldcpp/Qwen3.5-4B";
+const DEFAULT="lmstudio/Qwen3.5-9B";
+function prepare(body,reply){
+ const model=body.model;
+ if(![FAST,SMALL,ALT,DEFAULT].includes(model)||!Array.isArray(body.messages)||!body.messages.length||body.messages.length>100)
+   return reply({error:"Unsupported chat."},400);
+ const gemma=model===FAST;
+ const start=gemma?"<|turn>":"<|im_start|>",end=gemma?"<turn|>":"<|im_end|>";
+ const assistant=gemma?"model":"assistant";
+ let prompt="";
+ for(const m of body.messages){
+   if(!["user","assistant","system"].includes(m?.role)||typeof m.content!=="string")return reply({error:"Invalid message."},400);
+   const text=m.content.replaceAll(start,"").replaceAll(end,"");
+   prompt+=start+(m.role==="assistant"?assistant:m.role)+"\n"+text+end+"\n";
+ }
+ prompt+=start+assistant+"\n"+((model===DEFAULT||model===ALT)?"<think>\n\n</think>\n\n":"");
+ const length=new TextEncoder().encode(prompt).length;
+ const params={max_length:Math.min(model===ALT?256:model===SMALL?512:1024,Math.max(64,Math.floor(Number(body.max_tokens)||512))),
+   temperature:0.65,stop_sequence:[end,start]};
+ params.max_context_length=Math.max(2048,Math.ceil((length+params.max_length+64)/1024)*1024);
+ if(params.max_context_length>(model===SMALL?8192:(model===DEFAULT||model===ALT)?16384:49152))
+   return reply({error:"Conversation too long for this model. Start another chat or select Gemma 4 31B."},413);
+ return reply({payload:{models:[model],prompt,params,trusted_workers:model!==SMALL}});
+}
+
 async function quickReply(payload,pending){
- const {payload:job}=await api("prepare",payload);
+ const {payload:job}=prepare(payload,result=>{if(result.error)throw Error(result.error);return result});
  const base="https://aihorde.net/api/v2/generate/text/";
  const headers={"Content-Type":"application/json",apikey:"0000000000","Client-Agent":"Sentrinyx:3.0:https://dikshamishra.com.np"};
  const signal=controller.signal;
@@ -299,7 +376,7 @@ async function quickReply(payload,pending){
  const started=await r.json();
  if(!r.ok||!started.id)throw Error(started.message||"Unable to start generation.");
  const url=base+"status/"+started.id;
- let finished=false,delay=1200;
+ let finished=false,delay=900;const start=Date.now();
  try{
    if(started.message?.includes("No available workers"))throw Error("Worker unavailable. Select another model.");
    for(let i=0;i<120;i++){
@@ -317,15 +394,15 @@ async function quickReply(payload,pending){
        if(!text)throw Error("Empty reply. Increase the token limit or try another model.");
        return text;
      }
-     delay=i>6?3000:1500;
-     pending.textContent=result.queue_position>0?"Queue position "+result.queue_position:"Generating…";
+     delay=i>10?2500:1200;
+     pending.textContent=(result.processing?"Generating…":result.queue_position>0?"Queued · "+result.queue_position:"Waiting for worker…")+" · "+Math.ceil((Date.now()-start)/1000)+"s";
    }
    throw Error("Worker timed out. Please retry.");
  }finally{
    if(!finished)fetch(url,{method:"DELETE",headers}).catch(()=>{});
  }
 }
-async function deepReply(payload){
+async function deepReply(payload,pending){
  const {job,proof}=await api("deep",payload);
  let text="",offset=0;
  try{
@@ -334,6 +411,7 @@ async function deepReply(payload){
      const b=await api("deep",{job,proof,offset});
      if(b.error)throw Error(b.error);
      for(const event of b.events)text+=event.choices?.[0]?.delta?.content||"";
+     if(text){pending.textContent=text;pending.style.whiteSpace="pre-wrap";bottom()}
      offset=b.offset;if(b.done&&text)return text;if(b.done)break;
      await new Promise(resolve=>setTimeout(resolve,300));
    }
@@ -364,7 +442,7 @@ async function answer(card,image){
      content=await vision(payload,image);return;
    }
    if(card.native){content=await quickReply(payload,pending);return}
-   if(card.id.startsWith("DeepSeek")){content=await deepReply(payload);return}
+   if(card.id.startsWith("DeepSeek")){content=await deepReply(payload,pending);return}
    const r=await api("chat",payload,true);
    const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
    let buf="";
@@ -402,11 +480,14 @@ async function answer(card,image){
      const retry=button("Retry",()=>{if(!busy)submit(true,image)},"outline");$("messages").append(retry);bottom();
    }
    $("stop").hidden=true;$("send").hidden=false;
-   await save();busy=false;controller=null;$("modelBtn").disabled=false;
+   busy=false;controller=null;$("modelBtn").disabled=false;
+   const doc={id:chat.id,messages:chat.messages.slice(),model:selected};
+   writes=writes.then(()=>save(doc));
  }
 }
 async function submit(retry=false,image=null){
  if(busy||reading)return;
+ if(!cards.length){await refresh();if(busy||reading)return}
  const card=cards.find(m=>m.id===selected&&m.workers);
  if(!card){$("modelBtn").click();return}
  if(!retry){
@@ -476,3 +557,5 @@ for(const btn of document.querySelectorAll("[data-action]"))btn.onclick=async()=
  }catch(err){$("webStatus").textContent=err.message}
  finally{controls.forEach(el=>el.disabled=false)}
 };
+
+restore();
