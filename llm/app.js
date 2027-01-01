@@ -54,6 +54,7 @@ $("login").onsubmit=async e=>{
    $("identity").textContent=role==="admin"?"Admin":guest()?"Guest":"Profile "+role.at(-1);
    $("avatar").textContent=role==="admin"?"A":guest()?"G":"P"+role.at(-1);
    $("openLab").hidden=guest();
+   $("browseBtn").hidden=role!=="admin";
    $("nocaBtn").hidden=role!=="admin";
    $("privacy").textContent=(guest()?"Temporary chat. ":"History saves to this profile. ")+"AI Horde volunteers receive the active conversation and any attached text. Model availability varies.";
    $("timer").hidden=!guest();
@@ -437,3 +438,41 @@ $("runTask").onclick=async()=>{
  catch(err){$("agentStatus").textContent=err.message}
 };
 
+
+$("browseBtn").onclick=()=>{$("prefs").close();$("browserLab").showModal()};
+let webPreview;
+for(const btn of document.querySelectorAll("[data-action]"))btn.onclick=async()=>{
+ const action=btn.dataset.action,url=$("webURL").value.trim();
+ if(!url.startsWith("https://")){$("webStatus").textContent="Enter an HTTPS address.";return}
+ const controls=document.querySelectorAll("[data-action]");
+ controls.forEach(el=>el.disabled=true);
+ $("webStatus").textContent="Opening in the cloud…";
+ $("webText").textContent="";$("webImage").hidden=$("webAttach").hidden=$("webDownload").hidden=true;
+ if(webPreview)URL.revokeObjectURL(webPreview);
+ try{
+   const r=await fetch(API+"browser",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Token":token},
+      body:JSON.stringify({action,url}),signal:AbortSignal.timeout(30000)});
+   if(!r.ok)throw Error((await r.json()).error);
+   const name=action==="pdf"?"page.pdf":action==="screenshot"?"page.jpg":"page.md";
+   let data;
+   if(action==="markdown"){
+     data=(await r.json()).text;
+     $("webText").textContent=data;
+     $("webAttach").hidden=false;
+     $("webAttach").onclick=()=>{attach(name,data);$("browserLab").close();$("prompt").focus()};
+   }else{
+     data=await r.blob();
+     if(action==="screenshot"){
+       webPreview=URL.createObjectURL(data);$("webImage").src=webPreview;$("webImage").hidden=false;
+       $("webAttach").hidden=false;
+       $("webAttach").onclick=async()=>{
+         const image=await base64(data);attach(name,"");attachment.image=image;
+         $("files").append(node("small","Sending uses Qwen4 35B vision on AI Horde."));$("browserLab").close();
+       };
+     }
+   }
+   $("webStatus").textContent=name+" ready";
+   $("webDownload").hidden=false;$("webDownload").onclick=()=>download(name,data);
+ }catch(err){$("webStatus").textContent=err.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+};
