@@ -72,3 +72,14 @@ header{padding:9px 10px;gap:1px;min-height:57px}#modelBtn{padding:5px;gap:2px;fo
 }
 @media(max-height:540px){main:not(.started) #desk{position:static;transform:none;padding-bottom:10px}#intro,#ideas{display:none}}
 
+
+.modelrow{display:flex;gap:5px;align-items:center;margin:6px 0}
+.modelrow .choice{flex:1;text-align:left;min-width:0}
+.modelrow .detail,.modelrow .pin{padding:5px;width:32px;font-size:18px;color:var(--muted)}
+.modelrow .pinned{color:var(--accent)}
+#about{font-size:14px;color:var(--muted);white-space:pre-line}
+#about:not(:empty){padding:14px;margin-top:12px;border-radius:12px;background:var(--raised)}
+#outputs{display:flex;gap:5px;flex-wrap:wrap}#editor:has(#console:not([hidden])) #source{height:36dvh}
+#files button{max-width:100%;overflow-wrap:anywhere;text-align:left}#files small{margin:6px}
+#stdout{max-height:200px;overflow:auto}
+@media(max-width:420px){#ideas button{padding:5px 7px;font-size:11px}}
