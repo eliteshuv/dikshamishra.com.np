@@ -145,16 +145,16 @@ function modelUI(){
      if(m.detail.includes("Unverified")&&!confirm("This 4B worker is not marked trusted. Share only non-sensitive text. Continue?"))return;
      manual=true;selected=m.id;modelUI();$("models").close();
    },"choice"+(selected===m.id?" selected":""));
-   const notebook=i===1&&role==="admin"&&colab.startsWith("https://colab.research.google.com/drive/");
+   const notebook=role==="admin"&&colab.startsWith("https://colab.research.google.com/drive/");
    if(notebook&&!m.workers)pick.onclick=()=>info.click();
    pick.disabled=(!m.workers&&!notebook)||busy;row.append(pick);
    const info=button("ⓘ",()=>{
-     $("about").textContent=m.name+" · "+(m.workers?"Available":"Offline")+"\n"+blurbs[i]+
+     $("about").textContent=m.name+" · "+(m.workers?(i===1?"Connected runtime":"AI Horde"):"Offline on site")+"\n"+blurbs[i]+
        (i===3?"\n"+m.detail:"")+(m.speed?"\nReported speed ≈ "+Math.round(m.speed)+" tokens/s":"");
      if(notebook){
-       const link=node("a","Open DeepSeek in Colab ↗");
+       const link=node("a","Open my Drive models ↗");
        link.href=colab;link.target="_blank";link.rel="noopener noreferrer";
-       $("about").append(node("br"),link,node("small","Run all and chat in the notebook. Free Colab does not serve website chats."));
+       $("about").append(node("br"),link,node("small","Select the model in Colab, then Run all. Chat in the notebook to use your own weights."));
      }
    },"detail");
    info.title="About "+m.name;info.setAttribute("aria-label",info.title);row.append(info);
@@ -181,6 +181,8 @@ async function updateModels(){
    const data=await api("models");
    if(busy)return;
    cards=data.models;pin=data.pin;colab=data.colab||"";
+   $("myDrive").hidden=role!=="admin"||!colab.startsWith("https://colab.research.google.com/drive/");
+   if(!$("myDrive").hidden)$("myDrive").href=colab;
    if(!selected||(!manual&&!chat.messages.length))selected=best();
    modelUI();
  }catch(err){notify(err.message)}

@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0c0c"><meta name="referrer" content="no-referrer">
 <title>Sentrinyx</title><link rel="icon" href="/llm/favicon.svg?v=10">
-<link rel="preconnect" href="https://drivevault-llm.cinemawatch.workers.dev" crossorigin="use-credentials"><link rel="preconnect" href="https://aihorde.net" crossorigin><link rel="stylesheet" href="/llm/style.css?v=11"><script type="module" src="/llm/app.js?v=11"></script>
+<link rel="preconnect" href="https://drivevault-llm.cinemawatch.workers.dev" crossorigin="use-credentials"><link rel="preconnect" href="https://aihorde.net" crossorigin><link rel="stylesheet" href="/llm/style.css?v=12"><script type="module" src="/llm/app.js?v=12"></script>
 </head>
 <body>
 <section id="gate">
@@ -51,7 +51,7 @@
 </section>
 </main>
 </div>
-<dialog id="models"><div class="bar"><h2>Choose a model</h2><button data-close data-icon="close" title="Close"></button></div><div id="choices"></div><p id="about"></p></dialog>
+<dialog id="models"><div class="bar"><h2>Choose a model</h2><button data-close data-icon="close" title="Close"></button></div><div id="choices"></div><a id="myDrive" hidden target="_blank" rel="noopener noreferrer" style="display:block;margin:14px 12px 0;color:var(--accent);font-size:14px">My Drive models · Colab ↗</a><p id="about"></p></dialog>
 <dialog id="prefs"><div class="bar"><h2>Settings</h2><button data-close data-icon="close" title="Close"></button></div>
 <div class="bar"><span id="identity"></span><button id="switch">Switch profile</button></div>
 <label for="tokens">Output tokens</label><select id="tokens"><option>256</option><option selected>512</option><option>1024</option><option>2048</option><option>4096</option></select>
